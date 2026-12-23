@@ -1,0 +1,100 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"runtime/debug"
+
+	"github.com/iAhmadZain/einvoicectl/internal/cliargs"
+	"github.com/iAhmadZain/einvoicectl/internal/rules"
+)
+
+const usage = `usage: einvoicectl <command> [flags]
+
+commands:
+  version            print the version
+  rules [--json]     list implemented rules
+
+not implemented yet: check, explain, qr, batch, mcp
+`
+
+// run dispatches args[0] and returns the process exit code.
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprint(stderr, usage)
+		return exitUsage
+	}
+	switch cmd, rest := args[0], args[1:]; cmd {
+	case "version":
+		return runVersion(rest, stdout, stderr)
+	case "rules":
+		return runRules(rest, stdout, stderr)
+	case "check", "explain", "qr", "batch", "mcp":
+		fmt.Fprintf(stderr, "einvoicectl: %s: not implemented yet\n", cmd)
+		return exitUsage
+	default:
+		fmt.Fprintf(stderr, "einvoicectl: unknown command %q\n%s", cmd, usage)
+		return exitUsage
+	}
+}
+
+// parseFlags parses the arguments of a command that takes no positionals.
+func parseFlags(cmd string, args []string, spec map[string]string, stderr io.Writer) (map[string]string, bool) {
+	pos, flags, err := cliargs.Parse(args, spec)
+	if err == nil && len(pos) > 0 {
+		err = fmt.Errorf("takes no arguments, got %q", pos[0])
+	}
+	if err != nil {
+		fmt.Fprintf(stderr, "einvoicectl: %s: %v\n", cmd, err)
+		return nil, false
+	}
+	return flags, true
+}
+
+func runVersion(args []string, stdout, stderr io.Writer) int {
+	if _, ok := parseFlags("version", args, nil, stderr); !ok {
+		return exitUsage
+	}
+	info, _ := debug.ReadBuildInfo()
+	fmt.Fprintln(stdout, resolveVersion(version, info))
+	return exitOK
+}
+
+type ruleView struct {
+	ID          string          `json:"id"`
+	Title       string          `json:"title"`
+	Family      string          `json:"family"`
+	Profiles    []rules.Profile `json:"profiles"`
+	Severity    rules.Severity  `json:"severity"`
+	Reference   string          `json:"reference"`
+	Explanation string          `json:"explanation"`
+}
+
+func runRules(args []string, stdout, stderr io.Writer) int {
+	flags, ok := parseFlags("rules", args, map[string]string{"json": cliargs.Bool}, stderr)
+	if !ok {
+		return exitUsage
+	}
+	all := rules.All()
+	if flags["json"] == "true" {
+		views := make([]ruleView, 0, len(all)) // [] rather than null when empty
+		for _, r := range all {
+			views = append(views, ruleView{r.ID, r.Title, r.Family, r.Profiles, r.Severity, r.Reference, r.Explanation})
+		}
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(views); err != nil {
+			fmt.Fprintf(stderr, "einvoicectl: rules: %v\n", err)
+			return exitInternal
+		}
+		return exitOK
+	}
+	if len(all) == 0 {
+		fmt.Fprintln(stdout, "no rules implemented yet")
+	}
+	for _, r := range all {
+		fmt.Fprintf(stdout, "%s  %-7s  %s\n", r.ID, r.Severity, r.Title)
+	}
+	return exitOK
+}

@@ -1,0 +1,106 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"runtime/debug"
+	"strings"
+	"testing"
+)
+
+func exec(args ...string) (code int, stdout, stderr string) {
+	var out, errOut bytes.Buffer
+	code = run(args, &out, &errOut)
+	return code, out.String(), errOut.String()
+}
+
+func TestResolveVersion(t *testing.T) {
+	info := func(v string) *debug.BuildInfo { return &debug.BuildInfo{Main: debug.Module{Version: v}} }
+	cases := []struct {
+		name, ldflags string
+		info          *debug.BuildInfo
+		want          string
+	}{
+		{"ldflags wins", "1.2.3", info("v9.9.9"), "1.2.3"},
+		{"go install tag", "dev", info("v0.1.0"), "0.1.0"},
+		{"go install prerelease", "dev", info("v0.1.0-rc1"), "0.1.0-rc1"},
+		{"devel", "dev", info("(devel)"), "dev (devel)"},
+		{"empty", "dev", info(""), "dev (devel)"},
+		{"no build info", "dev", nil, "dev (devel)"},
+	}
+	for _, c := range cases {
+		if got := resolveVersion(c.ldflags, c.info); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
+func TestVersionCommand(t *testing.T) {
+	old := version
+	t.Cleanup(func() { version = old })
+	version = "1.2.3"
+
+	code, out, errOut := exec("version")
+	if code != 0 || out != "1.2.3\n" || errOut != "" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errOut)
+	}
+}
+
+func TestRulesCommand(t *testing.T) {
+	code, out, errOut := exec("rules")
+	if code != 0 || out != "no rules implemented yet\n" || errOut != "" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errOut)
+	}
+}
+
+func TestRulesCommandJSON(t *testing.T) {
+	code, out, _ := exec("rules", "--json")
+	var got []map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("bad JSON %q: %v", out, err)
+	}
+	if code != 0 || got == nil || len(got) != 0 {
+		t.Fatalf("code %d, stdout %q, want []", code, out)
+	}
+}
+
+func TestUsageErrors(t *testing.T) {
+	cases := []struct {
+		args []string
+		want string
+	}{
+		{nil, "usage:"},
+		{[]string{"nope"}, `unknown command "nope"`},
+		{[]string{"rules", "extra"}, "takes no arguments"},
+		{[]string{"rules", "--nope"}, "unknown flag --nope"},
+		{[]string{"version", "extra"}, "takes no arguments"},
+	}
+	for _, c := range cases {
+		code, out, errOut := exec(c.args...)
+		if code != 2 || out != "" || !strings.Contains(errOut, c.want) {
+			t.Errorf("%q: code %d, stdout %q, stderr %q", c.args, code, out, errOut)
+		}
+	}
+}
+
+func TestNotImplemented(t *testing.T) {
+	for _, cmd := range []string{"check", "explain", "qr", "batch", "mcp"} {
+		code, out, errOut := exec(cmd, "x", "--format", "json")
+		if code != 2 || out != "" || !strings.Contains(errOut, cmd+": not implemented yet") {
+			t.Errorf("%s: code %d, stdout %q, stderr %q", cmd, code, out, errOut)
+		}
+	}
+}
+
+func TestGuardRecoversPanic(t *testing.T) {
+	var errOut bytes.Buffer
+	if code := guard(&errOut, func() int { panic("boom") }); code != 3 {
+		t.Fatalf("code %d, want 3", code)
+	}
+	if !strings.Contains(errOut.String(), "internal error: boom") {
+		t.Fatalf("stderr %q", errOut.String())
+	}
+	if code := guard(&errOut, func() int { return 1 }); code != 1 {
+		t.Fatalf("code %d, want 1", code)
+	}
+}
