@@ -1,0 +1,4 @@
+/bin/
+/einvoicectl
+*.test
+.DS_Store
