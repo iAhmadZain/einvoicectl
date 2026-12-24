@@ -27,7 +27,7 @@ revisions may exist.
 | EINV-S-007 | BR-07 | UBL/EN16931-UBL-model.sch | AccountingCustomerParty/Party/PartyLegalEntity/RegistrationName | 2026-12-24 | CONFIRMED |
 | EINV-S-008 | BR-08, BR-09, BR-CL-14 | model.sch; codes.sch | BR-08 requires only that PostalAddress exists; BR-09 the country code; 251-code list matches exactly. Street, city and postcode are NOT required | 2026-12-24 | CONFIRMED (narrowed) |
 | EINV-S-009 | BR-16, BR-21, BR-22, BR-23, BR-24, BR-25 | UBL/EN16931-UBL-model.sch | InvoiceLine exists; ID, InvoicedQuantity, @unitCode, LineExtensionAmount, Item/Name | 2026-12-24 | CONFIRMED |
-| EINV-S-010 | BR-12 to BR-15 (BT-106/109/112/115) | model.sch | Not re-read in T2.0; rule unchanged from W1 | 2026-12-24 | UNVERIFIED (IDs) |
+| EINV-S-010 | BR-12, BR-13, BR-14, BR-15 | UBL/EN16931-UBL-model.sch; abstract/EN16931-model.sch | The four LegalMonetaryTotal amounts exist. The Schematron tests existence only; requiring a non-empty plain decimal is stricter and ours | 2026-12-24 | CONFIRMED |
 | EINV-S-011 | BR-CO-18; BT-110 | UBL/EN16931-UBL-model.sch | cac:TaxTotal/cac:TaxSubtotal exists. Requiring BT-110 in the document currency follows from BR-CO-15 | 2026-12-24 | CONFIRMED |
 | EINV-S-012 | BR-KSA-39, BR-KSA-40 | XML std p56 | Seller VAT number at PartyTaxScheme/CompanyID; 15 digits, first and last 3 | 2026-12-24 | CONFIRMED |
 | EINV-S-013 | BR-KSA-03 | XML std p47 | cbc:UUID present; letters, digits and dashes only. No 8-4-4-4-12 or version requirement | 2026-12-24 | CONFIRMED (narrowed) |
