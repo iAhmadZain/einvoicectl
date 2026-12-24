@@ -28,6 +28,26 @@ Rules are listed in [docs/rules.md](docs/rules.md); what each one rests on is in
 [docs/provenance.md](docs/provenance.md). `scripts/build-demo.sh` rebuilds the
 demo data under `site/`.
 
+## MCP server
+
+`einvoicectl mcp` serves four tools over stdio: `validate_invoice`,
+`explain_rule`, `list_rules` and `decode_zatca_qr`. Install the binary from a
+clone with `go install ./cmd/einvoicectl` (make sure `$(go env GOPATH)/bin` is on
+your `PATH`), then add it to your client:
+
+```json
+{"mcpServers":{"einvoicectl":{"command":"einvoicectl","args":["mcp"]}}}
+```
+
+`validate_invoice` takes the invoice as XML text. To let it read files too, add
+`"--allow-dir", "/absolute/path/to/invoices"` to `args`; it then accepts `.xml`
+files under that directory only.
+
+The binary makes no network calls; when you call it from an AI assistant, the invoice content (or any values echoed in findings) is returned to that assistant's model provider.
+
+The limits above apply to every tool: a subset of the rules, no hash or signature
+verification, and nothing is ever submitted to Fatoora, Peppol, KSeF or SDI.
+
 ## FAQ
 
 ### Why not the official ZATCA SDK?
@@ -46,7 +66,7 @@ ZATCA will accept the invoice. Use both.
 | Rule types, catalog, generated `docs/rules.md` | W0 | done |
 | Hardened UBL parser, engine, first 8 rules, `check` | W1 | done |
 | Remaining 14 rules, `explain`, `qr decode`, demo page | W2 | done |
-| MCP server | W2 | todo |
+| MCP server | W2 | done |
 | Differential check against official validators, v0.1.0 | W3 | todo |
 | `batch` | W4 | todo |
 
