@@ -109,7 +109,7 @@ func TestPilotReport(t *testing.T) {
 		"Client A", "subset: 22 rules", "not a compliance certificate", "not affiliated with",
 		"A clean result means only no findings in the rules we run.",
 		"| Invoices received | 4 |", "| Read | 4 |", "| No findings | 2 |", "| With errors | 2 |",
-		"## Root causes", "Buyer name is present (EINV-S-007) - 2 invoices", "BT-44",
+		"## Root causes", "Buyer name is present (EINV-S-007) at cbc:RegistrationName - 2 invoices", "BT-44",
 		"## Per invoice", "invoice_004",
 		"## What was not checked", "XML Schema (XSD).",
 		"## Official ZATCA SDK result - outside our 22-rule subset", "Not run",

@@ -296,7 +296,8 @@ def report(args):
         n = len(g["invoices"])
         lines += [
             "",
-            "### %d. %s (%s) - %d invoice%s" % (i, md(g["title"]), g["rule"], n, "" if n == 1 else "s"),
+            "### %d. %s (%s) at %s - %d invoice%s" % (
+                i, md(g["title"]), g["rule"], g["path"].rsplit("/", 1)[-1], n, "" if n == 1 else "s"),
             "",
             "- Finding: %s (%s, %d occurrence%s)" % (
                 md(g["message"]), g["severity"], g["count"], "" if g["count"] == 1 else "s"),
