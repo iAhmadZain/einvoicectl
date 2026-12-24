@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 command -v jq >/dev/null 2>&1 || { echo "FAIL: jq is required" >&2; exit 1; }
 
 mkdir -p bin site/demo
-CGO_ENABLED=0 go build -trimpath -ldflags "-X main.version=pre-release" -o bin/einvoicectl ./cmd/einvoicectl
+CGO_ENABLED=0 go build -trimpath -ldflags "-X main.version=v0.1.0" -o bin/einvoicectl ./cmd/einvoicectl
 
 for name in good zatca_good bad; do
 	status=0

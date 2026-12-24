@@ -1,6 +1,6 @@
 {
   "tool": "einvoicectl",
-  "version": "pre-release",
+  "version": "v0.1.0",
   "ruleset": "en16931-1.3.17+zatca (subset: 22 rules)",
   "file": "testdata/zatca_good.xml",
   "input_sha256_base64": "28ySrciX5sv/VBZ77OWo0hqwrd2svnDP2RLxnN3bc2E=",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>einvoicectl: EN 16931 / ZATCA UBL pre-check (pre-release)</title>
+<title>einvoicectl: EN 16931 / ZATCA UBL pre-check (v0.1.0)</title>
 <meta name="description" content="A small command-line pre-check for a subset of EN 16931 / ZATCA UBL rules. Not a compliance certificate.">
 <script type="application/ld+json">
 [
@@ -45,6 +45,17 @@
     }
    }
   ]
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "Offer",
+  "name": "einvoicectl pilot",
+  "description": "We run einvoicectl over a sample of your UBL invoices and return a findings report with rule IDs, XML paths and plain-language fixes. Not a compliance certificate.",
+  "price": "750",
+  "priceCurrency": "USD",
+  "availability": "https://schema.org/InStock",
+  "url": "https://sarmad.digital/einvoicectl/#pilot",
+  "seller": {"@type": "Organization", "name": "Sarmad Digital LTD"}
  }
 ]
 </script>
@@ -61,17 +72,19 @@ button { font: inherit; margin: 0 .5rem .5rem 0; }
 </div>
 
 <h1>einvoicectl</h1>
-<p>A small EN 16931 / ZATCA pre-check for agents and CI, in Go. Status: pre-release.</p>
+<p>A small EN 16931 / ZATCA pre-check for agents and CI, in Go. Status: v0.1.0.</p>
 
 <h2>Install</h2>
-<p>There is no tagged release yet. Build from source with Go 1.25 or later:</p>
+<p>v0.1.0 is tagged. With Go 1.25 or later:</p>
+<pre>go install github.com/iAhmadZain/einvoicectl/cmd/einvoicectl@v0.1.0</pre>
+<p>Prebuilt linux/darwin archives on amd64 and arm64 (with <code>SHA256SUMS</code>) are on the <a href="https://github.com/iAhmadZain/einvoicectl/releases/tag/v0.1.0">v0.1.0 release page</a>. Or build from source:</p>
 <pre>git clone https://github.com/iAhmadZain/einvoicectl
 cd einvoicectl
 go build ./cmd/einvoicectl
 ./einvoicectl check testdata/good.xml</pre>
 
 <h2>MCP</h2>
-<p><code>einvoicectl mcp</code> serves four tools over stdio: <code>validate_invoice</code>, <code>explain_rule</code>, <code>list_rules</code> and <code>decode_zatca_qr</code>. Install the binary from a clone with <code>go install ./cmd/einvoicectl</code>, then add it to your client:</p>
+<p><code>einvoicectl mcp</code> serves four tools over stdio: <code>validate_invoice</code>, <code>explain_rule</code>, <code>list_rules</code> and <code>decode_zatca_qr</code>. Install it as above, then add it to your client:</p>
 <pre>{"mcpServers":{"einvoicectl":{"command":"einvoicectl","args":["mcp"]}}}</pre>
 <p><code>validate_invoice</code> takes XML text. It reads files only if the server is started with <code>--allow-dir &lt;dir&gt;</code>, and then only <code>.xml</code> files under that directory.</p>
 
@@ -83,6 +96,10 @@ go build ./cmd/einvoicectl
   <button type="button" data-demo="bad">Broken example</button>
 </p>
 <pre id="report" aria-live="polite">Choose an example.</pre>
+
+<h2 id="pilot">Pilot</h2>
+<p><strong>$750 (USD, excluding VAT)</strong> — send a sample of your invoices (UBL XML); we run einvoicectl over them locally and return a findings report: rule IDs, XML paths, plain-language fixes, and an anonymised summary across the batch. No invoice content is uploaded to any model without your written consent. A report is a pre-check, not a compliance certificate, and does not replace the official ZATCA SDK.</p>
+<p>Email <a href="mailto:info@sarmad.digital?subject=einvoicectl%20pilot">info@sarmad.digital</a> with the subject &ldquo;einvoicectl pilot&rdquo; to book a 15-minute call. Sarmad Digital LTD.</p>
 
 <h2>FAQ</h2>
   <h3>Is a clean result proof of compliance?</h3>
