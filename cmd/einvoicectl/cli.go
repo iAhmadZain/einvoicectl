@@ -22,10 +22,13 @@ commands:
   explain <id>       describe one rule (--json)
   qr decode <base64|file>
                      print the fields of a ZATCA QR payload (--json)
+  mcp [--allow-dir <dir>]
+                     serve MCP on stdio; --allow-dir lets validate_invoice
+                     read .xml files under <dir>
 
 exit codes: 0 clean, 1 findings at --fail-on, 2 usage or unreadable input, 3 internal
 
-not implemented yet: batch, mcp
+not implemented yet: batch
 `
 
 // run dispatches args[0] and returns the process exit code.
@@ -45,7 +48,9 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return runExplain(rest, stdout, stderr)
 	case "qr":
 		return runQR(rest, stdout, stderr)
-	case "batch", "mcp":
+	case "mcp":
+		return runMCP(rest, stdin, stdout, stderr)
+	case "batch":
 		fmt.Fprintf(stderr, "einvoicectl: %s: not implemented yet\n", cmd)
 		return exitUsage
 	default:
@@ -76,16 +81,6 @@ func runVersion(args []string, stdout, stderr io.Writer) int {
 	return exitOK
 }
 
-type ruleView struct {
-	ID          string          `json:"id"`
-	Title       string          `json:"title"`
-	Family      string          `json:"family"`
-	Profiles    []rules.Profile `json:"profiles"`
-	Severity    rules.Severity  `json:"severity"`
-	Reference   string          `json:"reference"`
-	Explanation string          `json:"explanation"`
-}
-
 func runRules(args []string, stdout, stderr io.Writer) int {
 	flags, ok := parseFlags("rules", args, map[string]string{"json": cliargs.Bool}, stderr)
 	if !ok {
@@ -93,9 +88,9 @@ func runRules(args []string, stdout, stderr io.Writer) int {
 	}
 	all := rules.All()
 	if flags["json"] == "true" {
-		views := make([]ruleView, 0, len(all)) // [] rather than null when empty
+		views := make([]rules.Info, 0, len(all)) // [] rather than null when empty
 		for _, r := range all {
-			views = append(views, view(r))
+			views = append(views, r.Info())
 		}
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")

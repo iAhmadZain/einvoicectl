@@ -116,6 +116,10 @@ func sanitize(s string) string {
 	return b.String()
 }
 
+// Sanitize makes a string that may carry input safe to echo: no control
+// characters, one line, capped length.
+func Sanitize(s string) string { return sanitize(s) }
+
 // ExitCode returns 1 if the report has findings at the failOn level ("error",
 // "warning" or "never"), else 0.
 func ExitCode(r Report, failOn string) int {

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/iAhmadZain/einvoicectl/internal/rules"
 	"github.com/iAhmadZain/einvoicectl/internal/zatca"
 )
 
@@ -21,7 +22,7 @@ func TestExplain(t *testing.T) {
 		t.Fatalf("code %d, stderr %q", code, errOut)
 	}
 	code, out, _ = exec("explain", "--json", "einv-qr-001")
-	var v ruleView
+	var v rules.Info
 	if err := json.Unmarshal([]byte(out), &v); err != nil || code != 0 || v.ID != "EINV-QR-001" || v.Family != "qr" {
 		t.Fatalf("code %d, %v, %s", code, err, out)
 	}

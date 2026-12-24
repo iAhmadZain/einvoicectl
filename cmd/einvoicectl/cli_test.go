@@ -86,7 +86,7 @@ func TestUsageErrors(t *testing.T) {
 }
 
 func TestNotImplemented(t *testing.T) {
-	for _, cmd := range []string{"batch", "mcp"} {
+	for _, cmd := range []string{"batch"} {
 		code, out, errOut := exec(cmd, "x", "--format", "json")
 		if code != 2 || out != "" || !strings.Contains(errOut, cmd+": not implemented yet") {
 			t.Errorf("%s: code %d, stdout %q, stderr %q", cmd, code, out, errOut)
@@ -104,5 +104,28 @@ func TestGuardRecoversPanic(t *testing.T) {
 	}
 	if code := guard(&errOut, func() int { return 1 }); code != 1 {
 		t.Fatalf("code %d, want 1", code)
+	}
+}
+
+func TestMCPArguments(t *testing.T) {
+	for _, args := range [][]string{
+		{"mcp", "extra"},
+		{"mcp", "--allow-dir"},
+		{"mcp", "--allow-dir="},
+		{"mcp", "--allow-dir", "no-such-directory"},
+		{"mcp", "--port", "1"},
+	} {
+		var out, errOut strings.Builder
+		if code := run(args, strings.NewReader(""), &out, &errOut); code != exitUsage || out.Len() != 0 || errOut.Len() == 0 {
+			t.Errorf("%v: code=%d stdout=%q stderr=%q", args, code, out.String(), errOut.String())
+		}
+	}
+}
+
+// A client that closes stdin is a clean end.
+func TestMCPCloses(t *testing.T) {
+	var out, errOut strings.Builder
+	if code := run([]string{"mcp"}, strings.NewReader(""), &out, &errOut); code != exitOK || out.Len() != 0 {
+		t.Errorf("code=%d stdout=%q stderr=%q", code, out.String(), errOut.String())
 	}
 }

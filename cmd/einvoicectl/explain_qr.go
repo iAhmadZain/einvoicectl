@@ -18,10 +18,6 @@ import (
 // within it.
 const maxQRFile = 128 << 10
 
-func view(r rules.Rule) ruleView {
-	return ruleView{r.ID, r.Title, r.Family, r.Profiles, r.Severity, r.Reference, r.Explanation}
-}
-
 func writeJSON(w io.Writer, v any) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
@@ -41,16 +37,12 @@ func runExplain(args []string, stdout, stderr io.Writer) int {
 	if len(pos) != 1 {
 		return fail(exitUsage, "needs one rule ID, such as EINV-CO-017")
 	}
-	id := strings.ToUpper(pos[0])
-	r, ok := rules.Find(id)
-	if guard := rules.ParseGuard(); id == guard.ID {
-		r, ok = guard, true
-	}
+	r, ok := rules.Lookup(pos[0])
 	if !ok {
 		return fail(exitUsage, "unknown rule %q; see \"einvoicectl rules\"", pos[0])
 	}
 	if flags["json"] == "true" {
-		if err := writeJSON(stdout, view(r)); err != nil {
+		if err := writeJSON(stdout, r.Info()); err != nil {
 			return fail(exitInternal, "%v", err)
 		}
 		return exitOK
