@@ -282,7 +282,9 @@ func (p *parser) enter(parent *frame, n *node) (*node, string) {
 	}
 	parent.seen[n]++
 	if count := parent.seen[n]; count > 1 {
-		p.duplicate(p.path()+"/"+n.label, count)
+		if n.unique {
+			p.duplicate(p.path()+"/"+n.label, count)
+		}
 		return nil, ""
 	}
 	return n, n.label

@@ -186,7 +186,7 @@ func TestPartyTaxSchemePrefersVAT(t *testing.T) {
 		t.Fatalf("%+v %+v", d.Supplier, d.Duplicates)
 	}
 	d = mustParse(t, party(scheme("300000000000003", "VAT")+scheme("399999999999993", "VAT")))
-	if d.Supplier.CompanyID != "300000000000003" || len(d.Duplicates) != 1 {
+	if d.Supplier.CompanyID != "300000000000003" || len(d.Duplicates) != 0 {
 		t.Fatalf("%+v %+v", d.Supplier, d.Duplicates)
 	}
 }
@@ -345,6 +345,72 @@ func TestIsSimplifiedIsUnknownUntilT20(t *testing.T) {
 	for _, name := range []string{"", "0100000", "0200000"} {
 		if _, known := (&Doc{TypeCodeName: name}).IsSimplified(); known {
 			t.Errorf("%q: reported as known", name)
+		}
+	}
+}
+
+// Elements that UBL lets repeat are not ambiguity: the first one is read and
+// nothing is reported.
+func TestRepeatableElementsAreNotDuplicates(t *testing.T) {
+	const scheme = `<cac:PartyTaxScheme><cbc:CompanyID>A</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>`
+	party := `<cac:Party>` +
+		`<cac:PartyIdentification><cbc:ID>1</cbc:ID></cac:PartyIdentification><cac:PartyIdentification><cbc:ID>2</cbc:ID></cac:PartyIdentification>` +
+		`<cac:PartyName><cbc:Name>first</cbc:Name></cac:PartyName><cac:PartyName><cbc:Name>second</cbc:Name></cac:PartyName>` +
+		scheme + scheme +
+		`<cac:PartyLegalEntity><cbc:RegistrationName>first</cbc:RegistrationName></cac:PartyLegalEntity>` +
+		`<cac:PartyLegalEntity><cbc:RegistrationName>second</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party>`
+	ref := `<cac:AdditionalDocumentReference><cbc:ID>ICV</cbc:ID><cac:Attachment/><cac:Attachment/></cac:AdditionalDocumentReference>`
+	sub := `<cac:TaxSubtotal><cbc:TaxAmount>1</cbc:TaxAmount><cac:TaxCategory><cbc:ID>S</cbc:ID></cac:TaxCategory><cac:TaxCategory><cbc:ID>Z</cbc:ID></cac:TaxCategory></cac:TaxSubtotal>`
+	total := `<cac:TaxTotal><cbc:TaxAmount>1</cbc:TaxAmount>` + sub + sub + `</cac:TaxTotal>`
+	line := `<cac:InvoiceLine><cbc:ID>1</cbc:ID><cac:AllowanceCharge/><cac:AllowanceCharge/><cac:Item><cbc:Name>n</cbc:Name>` +
+		`<cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID></cac:ClassifiedTaxCategory><cac:ClassifiedTaxCategory><cbc:ID>Z</cbc:ID></cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine>`
+	d := mustParse(t, invoice(ref+ref+`<cac:AccountingSupplierParty>`+party+`</cac:AccountingSupplierParty>`+
+		`<cac:AllowanceCharge/><cac:AllowanceCharge/>`+total+total+line+line))
+	if len(d.Duplicates) != 0 {
+		t.Fatalf("Duplicates %+v", d.Duplicates)
+	}
+	p := d.Supplier
+	if p.TradingName != "first" || p.RegistrationName != "first" || len(p.OtherIDs) != 2 ||
+		len(d.TaxTotals) != 2 || len(d.TaxTotals[0].Subtotals) != 2 || d.TaxTotals[0].Subtotals[0].Category != "S" ||
+		len(d.Lines) != 2 || d.Lines[0].VATCategory != "S" {
+		t.Fatalf("%+v", d)
+	}
+}
+
+func TestTrueSingletonsAreDuplicates(t *testing.T) {
+	const inv, line = "/ubl:Invoice/", "cac:InvoiceLine[1]/"
+	twice := func(local string) string {
+		return "<cbc:" + local + ">a</cbc:" + local + "><cbc:" + local + ">b</cbc:" + local + ">"
+	}
+	in := func(element, inner string) string { return "<cac:" + element + ">" + inner + "</cac:" + element + ">" }
+	cases := map[string]string{
+		inv + "cac:AccountingSupplierParty":                                                        in("AccountingSupplierParty", "") + in("AccountingSupplierParty", ""),
+		inv + "cac:AccountingCustomerParty":                                                        in("AccountingCustomerParty", "") + in("AccountingCustomerParty", ""),
+		inv + "cac:LegalMonetaryTotal":                                                             in("LegalMonetaryTotal", "") + in("LegalMonetaryTotal", ""),
+		inv + "cac:LegalMonetaryTotal/cbc:PayableAmount":                                           in("LegalMonetaryTotal", twice("PayableAmount")),
+		inv + "cac:TaxTotal[1]/cbc:TaxAmount":                                                      in("TaxTotal", twice("TaxAmount")),
+		inv + "cac:TaxTotal[1]/cac:TaxSubtotal[1]/cbc:TaxableAmount":                               in("TaxTotal", in("TaxSubtotal", twice("TaxableAmount"))),
+		inv + "cac:TaxTotal[1]/cac:TaxSubtotal[1]/cac:TaxCategory/cbc:Percent":                     in("TaxTotal", in("TaxSubtotal", in("TaxCategory", twice("Percent")))),
+		inv + line + "cbc:LineExtensionAmount":                                                     in("InvoiceLine", twice("LineExtensionAmount")),
+		inv + line + "cac:Item":                                                                    in("InvoiceLine", in("Item", "")+in("Item", "")),
+		inv + line + "cac:Item/cbc:Name":                                                           in("InvoiceLine", in("Item", twice("Name"))),
+		inv + line + "cac:Price/cbc:PriceAmount":                                                   in("InvoiceLine", in("Price", twice("PriceAmount"))),
+		inv + "cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity[1]/cbc:RegistrationName": in("AccountingSupplierParty", in("Party", in("PartyLegalEntity", twice("RegistrationName")))),
+		inv + "cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme[1]/cbc:CompanyID":          in("AccountingSupplierParty", in("Party", in("PartyTaxScheme", twice("CompanyID")))),
+	}
+	for _, local := range []string{"ID", "UUID", "IssueDate", "IssueTime", "InvoiceTypeCode", "DocumentCurrencyCode", "CustomizationID", "ProfileID"} {
+		cases[inv+"cbc:"+local] = twice(local)
+	}
+	for path, body := range cases {
+		d := mustParse(t, invoice(body))
+		if len(d.Duplicates) != 1 || d.Duplicates[0].Count != 2 {
+			t.Errorf("%s: Duplicates %+v", path, d.Duplicates)
+			continue
+		}
+		// Path indices of repeatable ancestors are not the point here.
+		strip := strings.NewReplacer("[1]", "")
+		if got := strip.Replace(d.Duplicates[0].Path); got != strip.Replace(path) {
+			t.Errorf("path %s, want %s", got, path)
 		}
 	}
 }

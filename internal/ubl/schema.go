@@ -10,6 +10,9 @@ import (
 type node struct {
 	label    string // canonical prefixed name, for paths
 	repeated bool
+	// unique marks a true singleton: repeating it makes the document
+	// ambiguous and is reported. Otherwise only the first is read, silently.
+	unique   bool
 	children map[xml.Name]*node
 	open     func(*builder)
 	set      func(*builder, string, attrs)
@@ -65,23 +68,29 @@ func many(n *node, open func(*builder)) *node {
 	return n
 }
 
+// once marks a true singleton.
+func once(n *node) *node {
+	n.unique = true
+	return n
+}
+
 func attr(a attrs, local string) string { return a[xml.Name{Local: local}] }
 
 var schema = element("ubl", "Invoice",
-	leaf("CustomizationID", func(b *builder, v string) { b.doc.CustomizationID = v }),
-	leaf("ProfileID", func(b *builder, v string) { b.doc.ProfileID = v }),
-	leaf("ID", func(b *builder, v string) { b.doc.ID = v }),
-	leaf("UUID", func(b *builder, v string) { b.doc.UUID = v }),
-	leaf("IssueDate", func(b *builder, v string) { b.doc.IssueDate = v }),
-	leaf("IssueTime", func(b *builder, v string) { b.doc.IssueTime = v }),
-	leafAttr("InvoiceTypeCode", func(b *builder, v string, a attrs) {
+	once(leaf("CustomizationID", func(b *builder, v string) { b.doc.CustomizationID = v })),
+	once(leaf("ProfileID", func(b *builder, v string) { b.doc.ProfileID = v })),
+	once(leaf("ID", func(b *builder, v string) { b.doc.ID = v })),
+	once(leaf("UUID", func(b *builder, v string) { b.doc.UUID = v })),
+	once(leaf("IssueDate", func(b *builder, v string) { b.doc.IssueDate = v })),
+	once(leaf("IssueTime", func(b *builder, v string) { b.doc.IssueTime = v })),
+	once(leafAttr("InvoiceTypeCode", func(b *builder, v string, a attrs) {
 		b.doc.TypeCode, b.doc.TypeCodeName = v, attr(a, "name")
-	}),
-	leaf("DocumentCurrencyCode", func(b *builder, v string) { b.doc.Currency = v }),
+	})),
+	once(leaf("DocumentCurrencyCode", func(b *builder, v string) { b.doc.Currency = v })),
 	leaf("TaxCurrencyCode", func(b *builder, v string) { b.doc.TaxCurrency = v }),
 	documentReference(),
-	cac("AccountingSupplierParty", party("cac:AccountingSupplierParty", func(d *Doc) *Party { return &d.Supplier })),
-	cac("AccountingCustomerParty", party("cac:AccountingCustomerParty", func(d *Doc) *Party { return &d.Customer })),
+	once(cac("AccountingSupplierParty", party(func(d *Doc) *Party { return &d.Supplier }))),
+	once(cac("AccountingCustomerParty", party(func(d *Doc) *Party { return &d.Customer }))),
 	allowanceCharge(func(b *builder) *[]AllowanceCharge { return &b.doc.DocAllowanceCharges }),
 	taxTotal(),
 	monetaryTotal(),
@@ -106,28 +115,24 @@ func documentReference() *node {
 	return ref
 }
 
-func party(label string, target func(*Doc) *Party) *node {
+func party(target func(*Doc) *Party) *node {
 	taxScheme := many(cac("PartyTaxScheme",
-		leaf("CompanyID", func(b *builder, v string) { b.companyID = v }),
-		cac("TaxScheme", leaf("ID", func(b *builder, v string) { b.schemeID = v })),
+		once(leaf("CompanyID", func(b *builder, v string) { b.companyID = v })),
+		once(cac("TaxScheme", leaf("ID", func(b *builder, v string) { b.schemeID = v }))),
 	), func(b *builder) { b.companyID, b.schemeID = "", "" })
 	// A party may hold a VAT registration and another tax registration. The
-	// VAT one wins; otherwise the first is kept. Two VAT ones are ambiguous.
+	// first VAT one wins; without one the first is kept.
 	taxScheme.close = func(b *builder) string {
-		isVAT := strings.EqualFold(b.schemeID, "VAT")
 		if strings.EqualFold(b.party.TaxSchemeID, "VAT") {
-			if isVAT {
-				return "/ubl:Invoice/" + label + "/cac:Party/cac:PartyTaxScheme[VAT]"
-			}
 			return ""
 		}
-		if isVAT || (b.party.CompanyID == "" && b.party.TaxSchemeID == "") {
+		if strings.EqualFold(b.schemeID, "VAT") || (b.party.CompanyID == "" && b.party.TaxSchemeID == "") {
 			b.party.CompanyID, b.party.TaxSchemeID = b.companyID, b.schemeID
 		}
 		return ""
 	}
 
-	n := cac("Party",
+	n := once(cac("Party",
 		leaf("EndpointID", func(b *builder, v string) { b.party.EndpointID = v }),
 		many(cac("PartyIdentification", leafAttr("ID", func(b *builder, v string, a attrs) {
 			b.party.OtherIDs = append(b.party.OtherIDs, PartyID{ID: v, Scheme: attr(a, "schemeID")})
@@ -140,8 +145,8 @@ func party(label string, target func(*Doc) *Party) *node {
 			cac("Country", leaf("IdentificationCode", func(b *builder, v string) { b.party.Country = v })),
 		),
 		taxScheme,
-		cac("PartyLegalEntity", leaf("RegistrationName", func(b *builder, v string) { b.party.RegistrationName = v })),
-	)
+		cac("PartyLegalEntity", once(leaf("RegistrationName", func(b *builder, v string) { b.party.RegistrationName = v }))),
+	))
 	n.open = func(b *builder) { b.party = target(b.doc) }
 	return n
 }
@@ -171,53 +176,53 @@ func taxTotal() *node {
 		return &t.Subtotals[len(t.Subtotals)-1]
 	}
 	return many(cac("TaxTotal",
-		leafAttr("TaxAmount", func(b *builder, v string, a attrs) {
+		once(leafAttr("TaxAmount", func(b *builder, v string, a attrs) {
 			current(b).TaxAmount, current(b).CurrencyID = v, attr(a, "currencyID")
-		}),
+		})),
 		many(cac("TaxSubtotal",
-			leaf("TaxableAmount", func(b *builder, v string) { sub(b).TaxableAmount = v }),
-			leaf("TaxAmount", func(b *builder, v string) { sub(b).TaxAmount = v }),
+			once(leaf("TaxableAmount", func(b *builder, v string) { sub(b).TaxableAmount = v })),
+			once(leaf("TaxAmount", func(b *builder, v string) { sub(b).TaxAmount = v })),
 			cac("TaxCategory",
-				leaf("ID", func(b *builder, v string) { sub(b).Category = v }),
-				leaf("Percent", func(b *builder, v string) { sub(b).Percent = v }),
-				leaf("TaxExemptionReasonCode", func(b *builder, v string) { sub(b).ExemptionCode = v }),
+				once(leaf("ID", func(b *builder, v string) { sub(b).Category = v })),
+				once(leaf("Percent", func(b *builder, v string) { sub(b).Percent = v })),
+				once(leaf("TaxExemptionReasonCode", func(b *builder, v string) { sub(b).ExemptionCode = v })),
 			),
 		), func(b *builder) { current(b).Subtotals = append(current(b).Subtotals, TaxSubtotal{}) }),
 	), func(b *builder) { b.doc.TaxTotals = append(b.doc.TaxTotals, TaxTotal{}) })
 }
 
 func monetaryTotal() *node {
-	return cac("LegalMonetaryTotal",
-		leaf("LineExtensionAmount", func(b *builder, v string) { b.doc.Totals.LineExtension = v }),
-		leaf("TaxExclusiveAmount", func(b *builder, v string) { b.doc.Totals.TaxExclusive = v }),
-		leaf("TaxInclusiveAmount", func(b *builder, v string) { b.doc.Totals.TaxInclusive = v }),
-		leaf("AllowanceTotalAmount", func(b *builder, v string) { b.doc.Totals.AllowanceTotal = v }),
-		leaf("ChargeTotalAmount", func(b *builder, v string) { b.doc.Totals.ChargeTotal = v }),
-		leaf("PrepaidAmount", func(b *builder, v string) { b.doc.Totals.Prepaid = v }),
-		leaf("PayableRoundingAmount", func(b *builder, v string) { b.doc.Totals.Rounding = v }),
-		leaf("PayableAmount", func(b *builder, v string) { b.doc.Totals.Payable = v }),
-	)
+	return once(cac("LegalMonetaryTotal",
+		once(leaf("LineExtensionAmount", func(b *builder, v string) { b.doc.Totals.LineExtension = v })),
+		once(leaf("TaxExclusiveAmount", func(b *builder, v string) { b.doc.Totals.TaxExclusive = v })),
+		once(leaf("TaxInclusiveAmount", func(b *builder, v string) { b.doc.Totals.TaxInclusive = v })),
+		once(leaf("AllowanceTotalAmount", func(b *builder, v string) { b.doc.Totals.AllowanceTotal = v })),
+		once(leaf("ChargeTotalAmount", func(b *builder, v string) { b.doc.Totals.ChargeTotal = v })),
+		once(leaf("PrepaidAmount", func(b *builder, v string) { b.doc.Totals.Prepaid = v })),
+		once(leaf("PayableRoundingAmount", func(b *builder, v string) { b.doc.Totals.Rounding = v })),
+		once(leaf("PayableAmount", func(b *builder, v string) { b.doc.Totals.Payable = v })),
+	))
 }
 
 func invoiceLine() *node {
 	line := func(b *builder) *Line { return &b.doc.Lines[len(b.doc.Lines)-1] }
 	return many(cac("InvoiceLine",
-		leaf("ID", func(b *builder, v string) { line(b).ID = v }),
-		leafAttr("InvoicedQuantity", func(b *builder, v string, a attrs) {
+		once(leaf("ID", func(b *builder, v string) { line(b).ID = v })),
+		once(leafAttr("InvoicedQuantity", func(b *builder, v string, a attrs) {
 			line(b).Quantity, line(b).UnitCode = v, attr(a, "unitCode")
-		}),
-		leaf("LineExtensionAmount", func(b *builder, v string) { line(b).LineNet = v }),
+		})),
+		once(leaf("LineExtensionAmount", func(b *builder, v string) { line(b).LineNet = v })),
 		allowanceCharge(func(b *builder) *[]AllowanceCharge { return &line(b).AllowanceCharges }),
-		cac("Item",
-			leaf("Name", func(b *builder, v string) { line(b).ItemName = v }),
+		once(cac("Item",
+			once(leaf("Name", func(b *builder, v string) { line(b).ItemName = v })),
 			cac("ClassifiedTaxCategory",
 				leaf("ID", func(b *builder, v string) { line(b).VATCategory = v }),
 				leaf("Percent", func(b *builder, v string) { line(b).VATPercent = v }),
 			),
-		),
-		cac("Price",
-			leaf("PriceAmount", func(b *builder, v string) { line(b).Price = v }),
-			leaf("BaseQuantity", func(b *builder, v string) { line(b).BaseQuantity = v }),
-		),
+		)),
+		once(cac("Price",
+			once(leaf("PriceAmount", func(b *builder, v string) { line(b).Price = v })),
+			once(leaf("BaseQuantity", func(b *builder, v string) { line(b).BaseQuantity = v })),
+		)),
 	), func(b *builder) { b.doc.Lines = append(b.doc.Lines, Line{}) })
 }

@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	artefacts     = "(validation-1.3.17)"
+	artefacts      = "(validation-1.3.17)"
 	creditNoteCode = "381" // ZATCA credit notes use the Invoice root
 )
 
