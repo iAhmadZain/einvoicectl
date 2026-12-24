@@ -147,14 +147,34 @@ func ruleS006() Rule {
 func ruleS007() Rule {
 	return structureRule("EINV-S-007", "Buyer name is present",
 		"EN16931 BR-07 "+artefacts,
-		"The buyer's registered name belongs in cac:PartyLegalEntity/cbc:RegistrationName. cac:PartyName does not satisfy this.",
-		func(d *ubl.Doc, _ Profile) []problem {
-			if blank(d.Customer.RegistrationName) {
+		"The buyer's registered name belongs in cac:PartyLegalEntity/cbc:RegistrationName. cac:PartyName does not satisfy this. Under the zatca profile a simplified invoice needs it only if it is a summary invoice or has an education or health exemption (VATEX-SA-EDU, VATEX-SA-HEA).",
+		func(d *ubl.Doc, p Profile) []problem {
+			if blank(d.Customer.RegistrationName) && (p != ZATCA || buyerNameRequired(d)) {
 				return one("/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
 					"buyer name (BT-44) is missing or empty")
 			}
 			return nil
 		})
+}
+
+// buyerNameRequired follows BR-KSA-42, BR-KSA-25 and BR-KSA-71 (XML
+// Implementation Standard v1.2). ZATCA's copy of the EN 16931 rules has no
+// BR-07. An invoice of unknown subtype is held to BR-07.
+func buyerNameRequired(d *ubl.Doc) bool {
+	if simplified, known := d.IsSimplified(); !known || !simplified {
+		return true
+	}
+	if d.TypeCodeName[5] == '1' { // NNPNESB: S, summary invoice
+		return true
+	}
+	for _, t := range d.TaxTotals {
+		for _, s := range t.Subtotals {
+			if s.ExemptionCode == "VATEX-SA-EDU" || s.ExemptionCode == "VATEX-SA-HEA" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 const supplierParty = "/ubl:Invoice/cac:AccountingSupplierParty/cac:Party"

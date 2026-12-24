@@ -52,7 +52,17 @@ func qrRule(id, title, reference, explanation string, check func(*ubl.Doc) Outco
 		Severity:    SeverityError,
 		Reference:   reference,
 		Explanation: explanation,
-		Check:       func(d *ubl.Doc, _ Profile) Outcome { return check(d) },
+		Check: func(d *ubl.Doc, _ Profile) Outcome {
+			o := check(d)
+			// Fatoora issues the QR code of a standard invoice at clearance and
+			// the ZATCA SDK does not validate one.
+			if simplified, known := d.IsSimplified(); known && !simplified {
+				for i := range o.Findings {
+					o.Findings[i].Severity = SeverityWarning
+				}
+			}
+			return o
+		},
 	}
 }
 
@@ -74,7 +84,7 @@ func ruleQR001() Rule {
 	const id = "EINV-QR-001"
 	return qrRule(id, "QR code is present and well-formed",
 		"ZATCA BR-KSA-27; "+qrSpec+", tags 1–5",
-		"Put the base64 TLV payload in the AdditionalDocumentReference whose cbc:ID is QR, with tags 1 to 5: seller name, VAT number, timestamp, total with VAT, VAT total. A standard tax invoice may lack it before clearance.",
+		"Put the base64 TLV payload in the AdditionalDocumentReference whose cbc:ID is QR, with tags 1 to 5: seller name, VAT number, timestamp, total with VAT, VAT total. A standard tax invoice may lack it before clearance, and problems with its QR code are only warnings.",
 		func(d *ubl.Doc) Outcome {
 			if d.QR == nil {
 				if simplified, known := d.IsSimplified(); known && !simplified {
@@ -123,7 +133,7 @@ func ruleQR002() Rule {
 	const id = "EINV-QR-002"
 	return qrRule(id, "QR code agrees with the invoice",
 		qrSpec+", tags 3–5 (BT-2, BT-112, BT-110)",
-		"QR tag 4 must equal the total with VAT, tag 5 the VAT total and tag 3 the issue date and time. Generate the QR code from the final invoice values. A time-only difference is a warning.",
+		"QR tag 4 must equal the total with VAT, tag 5 the VAT total and tag 3 the issue date and time. Generate the QR code from the final invoice values. A time-only difference is a warning, as is any difference on a standard invoice.",
 		func(d *ubl.Doc) Outcome {
 			values, reason := qrFields(d)
 			if values == nil {
@@ -194,7 +204,7 @@ func ruleQR003() Rule {
 	const id = "EINV-QR-003"
 	return qrRule(id, "QR code carries the Phase 2 signature tags",
 		qrSpec+", tags 6–9",
-		"Phase 2 QR codes need tags 6, 7 and 8 (invoice hash, signature, public key), and simplified invoices also tag 9. Only their presence is checked; nothing is hashed or verified.",
+		"Phase 2 QR codes need tags 6, 7 and 8 (invoice hash, signature, public key), and simplified invoices also tag 9. Only their presence is checked; nothing is hashed or verified. On a standard invoice a missing tag is a warning.",
 		func(d *ubl.Doc) Outcome {
 			values, reason := qrFields(d)
 			if values == nil {

@@ -42,6 +42,17 @@ revisions may exist.
 | EINV-QR-003 | Security std tags 6-9 | sec p25-26 | 6 hash, 7 signature, 8 public key; 9 only for simplified invoices and notes. Contents are not checked | 2026-12-24 | CONFIRMED (presence) |
 | EINV-P-001 | einvoicectl parse guard | - | Own rule: a singleton element repeated | 2026-12-24 | n/a |
 
+## Changes from the differential check
+
+Checked 2026-12-24 against ZATCA SDK 238-R3.4.9 and recorded in
+[differential.md](differential.md). These override the rows above under `zatca`.
+
+| Rule | Basis |
+|---|---|
+| EINV-CO-015 | The SDK's `CEN-EN16931-UBL.xsl` takes BR-CO-15 as BT-112 = BT-109 + the sum of all `cac:TaxSubtotal/cbc:TaxAmount`; XML std BR-KSA-EN16931-08/09 require a second `cac:TaxTotal` without subtotals |
+| EINV-S-007 | The same file has no BR-07; XML std BR-KSA-42, BR-KSA-25 and BR-KSA-71 say when the buyer name is required |
+| EINV-QR-001 to 003 | The SDK runs QR validation for simplified invoices only, and accepts its standard samples; Fatoora adds the QR at clearance (row above). Warnings on standard invoices are our choice |
+
 ## Other facts
 
 | Fact | Result |

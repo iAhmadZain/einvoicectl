@@ -19,6 +19,7 @@ const (
 type calculation struct {
 	problems []problem
 	missing  string // first required input that was absent
+	profile  Profile
 }
 
 // amount parses a required value. It returns nil if the value is absent or
@@ -74,8 +75,8 @@ func arithmeticRule(id, title, reference, explanation string, compute func(*ubl.
 		Severity:    SeverityError,
 		Reference:   reference,
 		Explanation: explanation,
-		Check: func(d *ubl.Doc, _ Profile) Outcome {
-			var c calculation
+		Check: func(d *ubl.Doc, p Profile) Outcome {
+			c := calculation{profile: p}
 			compute(d, &c)
 			switch {
 			case len(c.problems) > 0:
@@ -149,6 +150,33 @@ func (c *calculation) invoiceVATTotal(d *ubl.Doc) (*ubl.TaxTotal, *big.Rat) {
 	return t, c.amount(t.TaxAmount, taxTotal+"/cbc:TaxAmount")
 }
 
+// subtotalVAT is the VAT total as ZATCA's copy of BR-CO-15 takes it: the sum of
+// every subtotal of every cac:TaxTotal. It is nil when that cannot be computed.
+func (c *calculation) subtotalVAT(d *ubl.Doc) *big.Rat {
+	if _, ok := d.InvoiceTaxTotal(); !ok {
+		c.need(taxTotal + "/cbc:TaxAmount in the document currency")
+		return nil
+	}
+	sum, n, complete := new(big.Rat), 0, true
+	for _, t := range d.TaxTotals {
+		for i, s := range t.Subtotals {
+			n++
+			if v := c.amount(s.TaxAmount, subtotalLocation(i)+"/cbc:TaxAmount"); v != nil {
+				sum.Add(sum, v)
+			} else {
+				complete = false
+			}
+		}
+	}
+	if n == 0 {
+		c.need(taxTotal + "/cac:TaxSubtotal")
+	}
+	if n == 0 || !complete {
+		return nil
+	}
+	return sum
+}
+
 func subtotalLocation(i int) string { return fmt.Sprintf("%s/cac:TaxSubtotal[%d]", taxTotal, i+1) }
 
 func ruleCO014() Rule {
@@ -182,11 +210,17 @@ func ruleCO014() Rule {
 func ruleCO015() Rule {
 	return arithmeticRule("EINV-CO-015", "Total with VAT matches net plus VAT",
 		"EN16931 BR-CO-15 "+artefacts,
-		"cbc:TaxInclusiveAmount must equal TaxExclusiveAmount plus the VAT total, and there must be exactly one cac:TaxTotal amount in the document currency.",
+		"cbc:TaxInclusiveAmount must equal TaxExclusiveAmount plus the VAT total, and there must be exactly one cac:TaxTotal amount in the document currency. Under the zatca profile the VAT total is the sum of the cac:TaxSubtotal amounts, and a second cac:TaxTotal without subtotals is allowed.",
 		func(d *ubl.Doc, c *calculation) {
 			const loc = monetaryTotal + "/cbc:TaxInclusiveAmount"
 			gross := c.amount(d.Totals.TaxInclusive, loc)
 			net := c.amount(d.Totals.TaxExclusive, monetaryTotal+"/cbc:TaxExclusiveAmount")
+			if c.profile == ZATCA {
+				if vat := c.subtotalVAT(d); gross != nil && net != nil && vat != nil {
+					c.compare(d.Totals.TaxInclusive, gross, add(net, vat), false, loc, "total with VAT (BT-112)")
+				}
+				return
+			}
 			n := 0
 			for _, t := range d.TaxTotals {
 				if d.Currency != "" && t.CurrencyID == d.Currency && !blank(t.TaxAmount) {
