@@ -10,13 +10,13 @@ import (
 
 const maxLen = 32
 
-var lexical = regexp.MustCompile(`^-?\d+(\.\d+)?$`)
+var lexical = regexp.MustCompile(`^[+-]?(\d+(\.\d*)?|\.\d+)$`)
 
 var errNotDecimal = errors.New("not a decimal number")
 
 // ParseDecimal parses a plain decimal of at most 32 characters, ignoring
-// surrounding XML whitespace. Exponents, fractions, "+" and separators are
-// rejected.
+// surrounding XML whitespace. The XSD decimal forms are accepted ("+5", ".5",
+// "5."); exponents, fractions and separators are rejected.
 func ParseDecimal(s string) (*big.Rat, error) {
 	s = strings.Trim(s, " \t\r\n")
 	if len(s) > maxLen || !lexical.MatchString(s) {
