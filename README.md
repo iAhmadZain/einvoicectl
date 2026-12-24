@@ -5,7 +5,9 @@ A small EN 16931 / ZATCA pre-check for agents, in Go.
 > Pre-check for a **subset** of EN 16931 / ZATCA UBL rules (22 rules listed in docs/rules.md). Not a compliance certificate. Does not check hashes or signatures, does not validate against XSD or Schematron, does not submit to Fatoora, Peppol, KSeF or SDI. Not affiliated with or endorsed by ZATCA.
 
 **Status:** pre-release. 22 rules are implemented; there is no tagged release yet.
-`--profile en16931` runs 17 of them and `--profile zatca` runs all 22.
+`--profile en16931` runs 17 of them and `--profile zatca` runs all 22. How the
+results compare with the official validators, including every disagreement, is in
+[docs/differential.md](docs/differential.md).
 
 ## Build from source
 
@@ -67,7 +69,8 @@ ZATCA will accept the invoice. Use both.
 | Hardened UBL parser, engine, first 8 rules, `check` | W1 | done |
 | Remaining 14 rules, `explain`, `qr decode`, demo page | W2 | done |
 | MCP server | W2 | done |
-| Differential check against official validators, v0.1.0 | W3 | todo |
+| Differential check against official validators | W3 | done |
+| v0.1.0 release | W3 | todo |
 | `batch` | W4 | todo |
 
 ## License
