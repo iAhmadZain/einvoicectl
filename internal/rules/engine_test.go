@@ -1,7 +1,9 @@
 package rules
 
 import (
+	"fmt"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/iAhmadZain/einvoicectl/internal/ubl"
@@ -37,7 +39,7 @@ func TestRunOrdersFindingsAndCounts(t *testing.T) {
 	)
 	d := &ubl.Doc{Duplicates: []ubl.DuplicateHit{{Path: "/y", Count: 2}, {Path: "/x", Count: 3}}}
 
-	findings, skipped, sum := Run(d, EN16931)
+	findings, skipped, sum, _ := Run(d, EN16931)
 
 	var got []string
 	for _, f := range findings {
@@ -65,15 +67,15 @@ func TestRunOrdersFindingsAndCounts(t *testing.T) {
 
 func TestRunSlicesAreNeverNil(t *testing.T) {
 	useCatalog(t)
-	findings, skipped, _ := Run(&ubl.Doc{}, EN16931)
-	if findings == nil || skipped == nil {
+	findings, skipped, _, trunc := Run(&ubl.Doc{}, EN16931)
+	if findings == nil || skipped == nil || trunc.RulesTruncated == nil || trunc.FindingsOmitted != 0 {
 		t.Fatalf("nil slice: %v %v", findings, skipped)
 	}
 }
 
 func TestParseGuardMessage(t *testing.T) {
 	useCatalog(t)
-	findings, _, _ := Run(&ubl.Doc{Duplicates: []ubl.DuplicateHit{{Path: "/ubl:Invoice/cbc:ID", Count: 2}}}, EN16931)
+	findings, _, _, _ := Run(&ubl.Doc{Duplicates: []ubl.DuplicateHit{{Path: "/ubl:Invoice/cbc:ID", Count: 2}}}, EN16931)
 	want := Finding{RuleID: "EINV-P-001", Severity: SeverityError, Location: "/ubl:Invoice/cbc:ID",
 		Message: "element appears 2 times but may appear once; only the first was checked"}
 	if len(findings) != 1 || findings[0] != want {
@@ -88,7 +90,7 @@ func TestRunProfiles(t *testing.T) {
 	)
 	// EN 16931 rules also apply to ZATCA documents, not the other way round.
 	for p, want := range map[Profile]int{EN16931: 1, ZATCA: 2} {
-		if _, _, sum := Run(&ubl.Doc{}, p); sum.RulesRun != want {
+		if _, _, sum, _ := Run(&ubl.Doc{}, p); sum.RulesRun != want {
 			t.Errorf("%s ran %d rules, want %d", p, sum.RulesRun, want)
 		}
 	}
@@ -111,5 +113,55 @@ func TestResolve(t *testing.T) {
 		if got := Resolve(d, c.requested); got != c.want {
 			t.Errorf("Resolve(%q, %q) = %s, want %s", c.custom, c.requested, got, c.want)
 		}
+	}
+}
+
+func TestRunCapsFindings(t *testing.T) {
+	many := func(id string, sev Severity, n int) Outcome {
+		locations := make([]string, n)
+		for i := range locations {
+			locations[i] = fmt.Sprintf("/line[%05d]", i)
+		}
+		return failing(id, sev, locations...)
+	}
+	var fakes []Rule
+	for i := 1; i <= 9; i++ { // nine noisy rules: 9 × 25 > 200
+		id := fmt.Sprintf("EINV-S-%03d", i)
+		fakes = append(fakes, fakeRule(id, SeverityError, many(id, SeverityError, 30)))
+	}
+	fakes = append(fakes, fakeRule("EINV-S-010", SeverityWarning, many("EINV-S-010", SeverityWarning, 3)))
+	useCatalog(t, fakes...)
+	d := &ubl.Doc{}
+	for i := range 1000 {
+		d.Duplicates = append(d.Duplicates, ubl.DuplicateHit{Path: fmt.Sprintf("/dup[%05d]", i), Count: 2})
+	}
+
+	findings, _, sum, trunc := Run(d, EN16931)
+
+	perRule := map[string]int{}
+	for _, f := range findings {
+		perRule[f.RuleID]++
+	}
+	if len(findings) != MaxFindings || perRule["EINV-P-001"] != MaxFindingsPerRule {
+		t.Fatalf("%d findings, %v", len(findings), perRule)
+	}
+	for id, n := range perRule {
+		if n > MaxFindingsPerRule {
+			t.Errorf("%s has %d findings", id, n)
+		}
+	}
+	// Counts cover everything found, shown or not.
+	total := 1000 + 9*30 + 3
+	if sum.Errors != total-3 || sum.Warnings != 3 || trunc.FindingsOmitted != total-MaxFindings {
+		t.Fatalf("summary %+v, omitted %d", sum, trunc.FindingsOmitted)
+	}
+	// Errors are kept ahead of warnings.
+	want := []string{"EINV-P-001", "EINV-S-001", "EINV-S-002", "EINV-S-003", "EINV-S-004", "EINV-S-005", "EINV-S-006", "EINV-S-007", "EINV-S-008", "EINV-S-009", "EINV-S-010"}
+	if !slices.Equal(trunc.RulesTruncated, want) {
+		t.Fatalf("rules_truncated %v", trunc.RulesTruncated)
+	}
+	again, _, _, againTrunc := Run(d, EN16931)
+	if !reflect.DeepEqual(findings, again) || !reflect.DeepEqual(trunc, againTrunc) {
+		t.Fatal("not deterministic")
 	}
 }

@@ -24,6 +24,10 @@
     }
   ],
   "findings": [],
+  "truncated": {
+    "findings_omitted": 0,
+    "rules_truncated": []
+  },
   "not_checked": [
     "ZATCA invoice hash, cryptographic stamp and ECDSA signature.",
     "XML Schema (XSD).",

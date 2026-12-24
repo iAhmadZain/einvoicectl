@@ -47,6 +47,7 @@ type Report struct {
 	Summary          rules.Summary       `json:"summary"`
 	Skipped          []rules.SkippedRule `json:"skipped"`  // never null
 	Findings         []rules.Finding     `json:"findings"` // never null
+	Truncated        rules.Truncation    `json:"truncated"`
 	NotChecked       []string            `json:"not_checked"`
 }
 
@@ -61,7 +62,7 @@ type Options struct {
 // New runs the rules on d. Every string that may carry input is sanitised.
 func New(d *ubl.Doc, o Options) Report {
 	profile := rules.Resolve(d, o.Profile)
-	findings, skipped, summary := rules.Run(d, profile)
+	findings, skipped, summary, truncated := rules.Run(d, profile)
 	for i := range findings {
 		findings[i].Message = sanitize(findings[i].Message)
 		findings[i].Location = sanitize(findings[i].Location)
@@ -84,6 +85,7 @@ func New(d *ubl.Doc, o Options) Report {
 		Summary:          summary,
 		Skipped:          skipped,
 		Findings:         findings,
+		Truncated:        truncated,
 		NotChecked:       slices.Clone(notChecked),
 	}
 }
@@ -144,6 +146,9 @@ func WriteText(w io.Writer, r Report) error {
 	}
 	for _, s := range r.Skipped {
 		fmt.Fprintf(&b, "- %s  skipped: %s\n", s.RuleID, s.Reason)
+	}
+	if n := r.Truncated.FindingsOmitted; n > 0 {
+		fmt.Fprintf(&b, "… %s not listed (rules: %s)\n", count(n, "finding"), strings.Join(r.Truncated.RulesTruncated, ", "))
 	}
 	s := r.Summary
 	if len(r.Findings) == 0 {

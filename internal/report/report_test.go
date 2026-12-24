@@ -39,9 +39,10 @@ func skippedReport(t *testing.T) Report {
 
 func reports(t *testing.T) map[string]Report {
 	return map[string]Report{
-		"good":    fromFile(t, "good.xml"),
-		"bad":     fromFile(t, "bad.xml"),
-		"skipped": skippedReport(t),
+		"good":      fromFile(t, "good.xml"),
+		"bad":       fromFile(t, "bad.xml"),
+		"skipped":   skippedReport(t),
+		"truncated": truncatedReport(t),
 	}
 }
 
@@ -107,7 +108,7 @@ func TestNewFillsIdentity(t *testing.T) {
 
 func TestEmptyListsAreArrays(t *testing.T) {
 	out := render(t, fromFile(t, "good.xml"), "json")
-	for _, want := range []string{`"findings": []`, `"skipped": []`} {
+	for _, want := range []string{`"findings": []`, `"skipped": []`, `"findings_omitted": 0`, `"rules_truncated": []`} {
 		if !strings.Contains(out, want) {
 			t.Errorf("JSON lacks %s:\n%s", want, out)
 		}
@@ -120,13 +121,13 @@ func TestJSONKeys(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, k := range []string{"tool", "version", "ruleset", "generated_at", "file", "input_sha256_base64", "input_sha256_note",
-		"profile_requested", "profile_resolved", "root", "summary", "skipped", "findings", "not_checked"} {
+		"profile_requested", "profile_resolved", "root", "summary", "skipped", "findings", "truncated", "not_checked"} {
 		if _, ok := got[k]; !ok {
 			t.Errorf("missing key %s", k)
 		}
 	}
-	if len(got) != 14 {
-		t.Errorf("%d keys, want 14", len(got))
+	if len(got) != 15 {
+		t.Errorf("%d keys, want 15", len(got))
 	}
 }
 
@@ -208,5 +209,34 @@ func TestExitCode(t *testing.T) {
 		if got := ExitCode(r, c.failOn); got != c.want {
 			t.Errorf("%+v: got %d", c, got)
 		}
+	}
+}
+
+// truncatedReport checks a bomb: thousands of repeated singletons.
+func truncatedReport(t *testing.T) Report {
+	t.Helper()
+	var b strings.Builder
+	b.WriteString(`<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" ` +
+		`xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" ` +
+		`xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">`)
+	for range 3000 {
+		b.WriteString(`<cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:ID>2</cbc:ID></cac:InvoiceLine>`)
+	}
+	b.WriteString(`</Invoice>`)
+	d, err := ubl.Parse([]byte(b.String()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return New(d, Options{File: "bomb.xml", Profile: "auto", Version: "0.0.0-test", Now: now})
+}
+
+func TestBombOutputStaysSmallAndDeterministic(t *testing.T) {
+	r := truncatedReport(t)
+	out := render(t, r, "json")
+	if len(out) > 100_000 || len(r.Findings) > rules.MaxFindings || r.Truncated.FindingsOmitted < 2900 {
+		t.Fatalf("%d bytes, %d findings, %d omitted", len(out), len(r.Findings), r.Truncated.FindingsOmitted)
+	}
+	if again := render(t, truncatedReport(t), "json"); again != out {
+		t.Fatal("not deterministic")
 	}
 }

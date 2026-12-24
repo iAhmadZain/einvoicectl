@@ -24,6 +24,19 @@ type Summary struct {
 	RulesImplemented int `json:"rules_implemented"`
 }
 
+// Caps on the findings listed in one run, so that a hostile or badly broken
+// document cannot produce unbounded output.
+const (
+	MaxFindingsPerRule = 25
+	MaxFindings        = 200
+)
+
+// Truncation says what the caps left out.
+type Truncation struct {
+	FindingsOmitted int      `json:"findings_omitted"`
+	RulesTruncated  []string `json:"rules_truncated"` // never null
+}
+
 // SkippedRule is a rule that could not be evaluated, and why.
 type SkippedRule struct {
 	RuleID string `json:"rule_id"`
@@ -50,10 +63,30 @@ func applies(r Rule, p Profile) bool {
 }
 
 // Run evaluates the catalog against d. Parse-guard findings come first; the
-// rest are ordered by severity (errors first), rule ID and location. Neither
-// returned slice is nil.
-func Run(d *ubl.Doc, p Profile) (findings []Finding, skipped []SkippedRule, s Summary) {
+// rest are ordered by severity (errors first), rule ID and location. At most
+// MaxFindingsPerRule findings per rule (the first ones in document order) and
+// MaxFindings in total are listed; Summary counts all of them. No returned
+// slice is nil.
+func Run(d *ubl.Doc, p Profile) (findings []Finding, skipped []SkippedRule, s Summary, t Truncation) {
 	findings, skipped = []Finding{}, []SkippedRule{}
+	omitted := map[string]int{} // rule ID -> findings left out
+
+	// capped counts every finding and returns those within the per-rule cap.
+	capped := func(all []Finding) []Finding {
+		for _, f := range all {
+			if f.Severity == SeverityError {
+				s.Errors++
+			} else {
+				s.Warnings++
+			}
+		}
+		if len(all) > MaxFindingsPerRule {
+			omitted[all[0].RuleID] += len(all) - MaxFindingsPerRule
+			all = all[:MaxFindingsPerRule]
+		}
+		return all
+	}
+
 	s.RulesImplemented = len(catalog)
 	for _, r := range catalog {
 		if !applies(r, p) {
@@ -65,7 +98,7 @@ func Run(d *ubl.Doc, p Profile) (findings []Finding, skipped []SkippedRule, s Su
 			s.RulesEvaluated++
 		case Fail:
 			s.RulesEvaluated++
-			findings = append(findings, o.Findings...)
+			findings = append(findings, capped(o.Findings)...)
 		case Skipped:
 			s.RulesSkipped++
 			skipped = append(skipped, SkippedRule{RuleID: r.ID, Reason: o.SkipReason})
@@ -85,17 +118,22 @@ func Run(d *ubl.Doc, p Profile) (findings []Finding, skipped []SkippedRule, s Su
 			Location: hit.Path,
 		})
 	}
-	slices.SortFunc(guard, compareFindings)
-	findings = append(guard, findings...)
+	findings = append(capped(guard), findings...)
+	slices.SortStableFunc(findings[:min(len(guard), MaxFindingsPerRule)], compareFindings)
 
-	for _, f := range findings {
-		if f.Severity == SeverityError {
-			s.Errors++
-		} else {
-			s.Warnings++
+	if len(findings) > MaxFindings {
+		for _, f := range findings[MaxFindings:] {
+			omitted[f.RuleID]++
 		}
+		findings = findings[:MaxFindings]
 	}
-	return findings, skipped, s
+	t.RulesTruncated = []string{}
+	for id, n := range omitted {
+		t.FindingsOmitted += n
+		t.RulesTruncated = append(t.RulesTruncated, id)
+	}
+	slices.Sort(t.RulesTruncated)
+	return findings, skipped, s, t
 }
 
 func compareFindings(a, b Finding) int {

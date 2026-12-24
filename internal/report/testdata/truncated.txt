@@ -1,0 +1,37 @@
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[10]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[11]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[12]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[13]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[14]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[15]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[16]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[17]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[18]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[19]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[1]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[20]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[21]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[22]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[23]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[24]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[25]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[2]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[3]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[4]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[5]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[6]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[7]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[8]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-P-001  /ubl:Invoice/cac:InvoiceLine[9]/cbc:ID  element appears 2 times but may appear once; only the first was checked
+✗ EINV-S-002  /ubl:Invoice/cbc:ID  invoice number (BT-1) is missing or empty
+✗ EINV-S-003  /ubl:Invoice/cbc:IssueDate  issue date (BT-2) is missing or empty
+✗ EINV-S-004  /ubl:Invoice/cbc:InvoiceTypeCode  invoice type code (BT-3) is missing or empty
+✗ EINV-S-005  /ubl:Invoice/cbc:DocumentCurrencyCode  invoice currency code (BT-5) is missing or empty
+✗ EINV-S-006  /ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName  seller name (BT-27) is missing or empty
+✗ EINV-S-007  /ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName  buyer name (BT-44) is missing or empty
+✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:LineExtensionAmount  LineExtensionAmount (BT-106) is missing or empty
+✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount  PayableAmount (BT-115) is missing or empty
+✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount  TaxExclusiveAmount (BT-109) is missing or empty
+✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount  TaxInclusiveAmount (BT-112) is missing or empty
+… 2975 findings not listed (rules: EINV-P-001)
+3010 errors, 0 warnings from 8 rules (0 skipped) · profile en16931 · einvoicectl 0.0.0-test
