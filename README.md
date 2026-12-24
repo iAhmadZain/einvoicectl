@@ -4,7 +4,7 @@ A small EN 16931 / ZATCA pre-check for agents, in Go.
 
 > Pre-check for a **subset** of EN 16931 / ZATCA UBL rules (22 rules listed in docs/rules.md). Not a compliance certificate. Does not check hashes or signatures, does not validate against XSD or Schematron, does not submit to Fatoora, Peppol, KSeF or SDI. Not affiliated with or endorsed by ZATCA.
 
-**Status:** v0.1.0, the first tagged release. 22 rules are implemented.
+**Status:** v0.1.1 — 22 rules, batch mode and the pilot report kit. 22 rules are implemented.
 `--profile en16931` runs 17 of them and `--profile zatca` runs all 22. How the
 results compare with the official validators, including every disagreement, is in
 [docs/differential.md](docs/differential.md).
@@ -16,7 +16,7 @@ Prebuilt archives for linux/darwin on amd64/arm64 (with `SHA256SUMS`) are on
 1.25 or later:
 
 ```sh
-go install github.com/iAhmadZain/einvoicectl/cmd/einvoicectl@v0.1.0
+go install github.com/iAhmadZain/einvoicectl/cmd/einvoicectl@v0.1.1
 ```
 
 ## Build from source
@@ -39,7 +39,7 @@ unreadable input, 3 internal.
 
 ## Batch
 
-`batch` is on `main` and is not part of v0.1.0.
+`batch` is in v0.1.1.
 
 ```sh
 ./einvoicectl batch <dir> [--profile auto|en16931|zatca] [--format jsonl|text]
@@ -120,6 +120,7 @@ ZATCA will accept the invoice. Use both.
 | MCP server | W2 | done |
 | Differential check against official validators | W3 | done |
 | v0.1.0 release | W3 | done |
+| v0.1.1 batch + pilot kit | W4 | done |
 | `batch`, pilot report | W4 | done, unreleased |
 
 ## License

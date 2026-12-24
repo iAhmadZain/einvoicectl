@@ -3,20 +3,20 @@
 > Pre-check for a subset of EN 16931 / ZATCA UBL rules (22 rules listed in docs/rules.md). Not a compliance certificate. Does not check hashes or signatures, does not validate against XSD or Schematron, does not submit to Fatoora, Peppol, KSeF or SDI. Not affiliated with or endorsed by ZATCA.
 
 einvoicectl is an open-source (Apache-2.0) command-line pre-check for UBL 2.1
-invoices, written in Go. Status: v0.1.0 (first tagged release).
+invoices, written in Go. Status: v0.1.1.
 
 ## Facts
 - 22 rules: 13 structure, 6 arithmetic, 3 QR.
 - Profile en16931 runs 17 rules; profile zatca runs all 22.
 - auto picks zatca when cbc:ProfileID is reporting:1.0.
-- Commands: check, rules, explain, qr decode, mcp, version.
-- Release: https://github.com/iAhmadZain/einvoicectl/releases/tag/v0.1.0 (linux/darwin amd64/arm64 archives + SHA256SUMS).
+- Commands: check, batch, rules, explain, qr decode, mcp, version.
+- Release: https://github.com/iAhmadZain/einvoicectl/releases/tag/v0.1.1 (linux/darwin amd64/arm64 archives + SHA256SUMS).
 - QR tags 6-9 are checked for presence only. Nothing is hashed or verified.
 - Input is one UBL Invoice file or stdin, at most 10 MiB.
 - The binary makes no network calls; when you call it from an AI assistant, the invoice content (or any values echoed in findings) is returned to that assistant's model provider.
 
 ## MCP
-`einvoicectl mcp` serves validate_invoice, explain_rule, list_rules and decode_zatca_qr over stdio. Install with `go install github.com/iAhmadZain/einvoicectl/cmd/einvoicectl@v0.1.0`.
+`einvoicectl mcp` serves validate_invoice, explain_rule, list_rules and decode_zatca_qr over stdio. Install with `go install github.com/iAhmadZain/einvoicectl/cmd/einvoicectl@v0.1.1`.
 
     {"mcpServers":{"einvoicectl":{"command":"einvoicectl","args":["mcp"]}}}
 

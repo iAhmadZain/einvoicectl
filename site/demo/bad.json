@@ -1,6 +1,6 @@
 {
   "tool": "einvoicectl",
-  "version": "v0.1.0",
+  "version": "v0.1.1",
   "ruleset": "en16931-1.3.17+zatca (subset: 22 rules)",
   "file": "testdata/bad.xml",
   "input_sha256_base64": "buzs/p2pFawEwg0jbX2LNdEdXHfQnkDJjODfYHHkb4k=",
