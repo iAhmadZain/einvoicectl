@@ -1,0 +1,30 @@
+{
+  "tool": "einvoicectl",
+  "version": "0.0.0-test",
+  "ruleset": "en16931-1.3.17+zatca (subset: 8 rules)",
+  "generated_at": "MASKED",
+  "file": "good.xml",
+  "input_sha256_base64": "TN/aM2EAiQoR1HrESYWRIIQzEY0u1f+gL7HHbUkn1aQ=",
+  "input_sha256_note": "hash of the input bytes for identification only; not the ZATCA invoice hash",
+  "profile_requested": "auto",
+  "profile_resolved": "en16931",
+  "root": "Invoice",
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "rules_run": 8,
+    "rules_evaluated": 8,
+    "rules_skipped": 0,
+    "rules_implemented": 8
+  },
+  "skipped": [],
+  "findings": [],
+  "not_checked": [
+    "ZATCA invoice hash, cryptographic stamp and ECDSA signature.",
+    "XML Schema (XSD).",
+    "Schematron/XPath evaluation and all EN 16931 rules outside docs/rules.md.",
+    "Peppol BIS or other CIUS rules; CII syntax; UBL CreditNote-2 root.",
+    "Submission, clearance or reporting to Fatoora, Peppol, KSeF, SDI or any tax authority.",
+    "VAT category arithmetic (BR-S/E/Z/AE/O and variants)."
+  ]
+}

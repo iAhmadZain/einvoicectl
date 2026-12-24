@@ -1,0 +1,7 @@
+✗ EINV-S-002  /ubl:Invoice/cbc:ID  invoice number (BT-1) is missing or empty
+✗ EINV-S-003  /ubl:Invoice/cbc:IssueDate  issue date (BT-2) "2026-02-30" is not a calendar date in YYYY-MM-DD form
+✗ EINV-S-005  /ubl:Invoice/cbc:DocumentCurrencyCode  invoice currency code (BT-5) "SR" is not an ISO 4217 code
+✗ EINV-S-007  /ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName  buyer name (BT-44) is missing or empty
+✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount  PayableAmount (BT-115) is missing or empty
+✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount  TaxInclusiveAmount (BT-112): amount "103,50" is not a decimal
+6 errors, 0 warnings from 8 rules (0 skipped) · profile en16931 · einvoicectl 0.0.0-test
