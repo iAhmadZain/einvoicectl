@@ -1,0 +1,99 @@
+{
+  "tool": "einvoicectl",
+  "version": "pre-release",
+  "ruleset": "en16931-1.3.17+zatca (subset: 22 rules)",
+  "file": "testdata/bad.xml",
+  "input_sha256_base64": "buzs/p2pFawEwg0jbX2LNdEdXHfQnkDJjODfYHHkb4k=",
+  "input_sha256_note": "hash of the input bytes for identification only; not the ZATCA invoice hash",
+  "profile_requested": "auto",
+  "profile_resolved": "en16931",
+  "root": "Invoice",
+  "summary": {
+    "errors": 9,
+    "warnings": 0,
+    "rules_run": 17,
+    "rules_evaluated": 15,
+    "rules_skipped": 2,
+    "rules_implemented": 22
+  },
+  "skipped": [
+    {
+      "rule_id": "EINV-CO-014",
+      "reason": "required input missing: /ubl:Invoice/cac:TaxTotal/cbc:TaxAmount in the document currency"
+    },
+    {
+      "rule_id": "EINV-CO-017",
+      "reason": "required input missing: /ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "EINV-CO-015",
+      "severity": "error",
+      "message": "\"103,50\" is not a decimal number",
+      "location": "/ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount"
+    },
+    {
+      "rule_id": "EINV-CO-016",
+      "severity": "error",
+      "message": "\"103,50\" is not a decimal number",
+      "location": "/ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount"
+    },
+    {
+      "rule_id": "EINV-S-002",
+      "severity": "error",
+      "message": "invoice number (BT-1) is missing or empty",
+      "location": "/ubl:Invoice/cbc:ID"
+    },
+    {
+      "rule_id": "EINV-S-003",
+      "severity": "error",
+      "message": "issue date (BT-2) \"2026-02-30\" is not a calendar date in YYYY-MM-DD form",
+      "location": "/ubl:Invoice/cbc:IssueDate"
+    },
+    {
+      "rule_id": "EINV-S-005",
+      "severity": "error",
+      "message": "invoice currency code (BT-5) \"SR\" is not an ISO 4217 code",
+      "location": "/ubl:Invoice/cbc:DocumentCurrencyCode"
+    },
+    {
+      "rule_id": "EINV-S-007",
+      "severity": "error",
+      "message": "buyer name (BT-44) is missing or empty",
+      "location": "/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName"
+    },
+    {
+      "rule_id": "EINV-S-010",
+      "severity": "error",
+      "message": "PayableAmount (BT-115) is missing or empty",
+      "location": "/ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount"
+    },
+    {
+      "rule_id": "EINV-S-010",
+      "severity": "error",
+      "message": "TaxInclusiveAmount (BT-112): amount \"103,50\" is not a decimal",
+      "location": "/ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount"
+    },
+    {
+      "rule_id": "EINV-S-011",
+      "severity": "error",
+      "message": "no VAT total (BT-110) in the document currency",
+      "location": "/ubl:Invoice/cac:TaxTotal"
+    }
+  ],
+  "truncated": {
+    "findings_omitted": 0,
+    "rules_truncated": []
+  },
+  "not_checked": [
+    "ZATCA invoice hash, cryptographic stamp and ECDSA signature: QR tags 6–9 are checked for presence only.",
+    "XML Schema (XSD).",
+    "Schematron/XPath evaluation and all EN 16931 rules outside docs/rules.md.",
+    "ZATCA BR-KSA rules other than those named in docs/rules.md.",
+    "Peppol BIS or other CIUS rules; CII syntax; UBL CreditNote-2 root.",
+    "Submission, clearance or reporting to Fatoora, Peppol, KSeF, SDI or any tax authority.",
+    "VAT category arithmetic (BR-S/E/Z/AE/O and variants).",
+    "Line amounts against quantity × price, and allowance and charge totals against their entries."
+  ]
+}

@@ -1,0 +1,20 @@
+# einvoicectl
+
+> Pre-check for a subset of EN 16931 / ZATCA UBL rules (22 rules listed in docs/rules.md). Not a compliance certificate. Does not check hashes or signatures, does not validate against XSD or Schematron, does not submit to Fatoora, Peppol, KSeF or SDI. Not affiliated with or endorsed by ZATCA.
+
+einvoicectl is an open-source (Apache-2.0) command-line pre-check for UBL 2.1
+invoices, written in Go. Status: pre-release, no tagged release.
+
+## Facts
+- 22 rules: 13 structure, 6 arithmetic, 3 QR.
+- Profile en16931 runs 17 rules; profile zatca runs all 22.
+- auto picks zatca when cbc:ProfileID is reporting:1.0.
+- Commands: check, rules, explain, qr decode, version.
+- There is no MCP server yet; it is planned.
+- QR tags 6-9 are checked for presence only. Nothing is hashed or verified.
+- Input is one UBL Invoice file or stdin, at most 10 MiB. Nothing is sent anywhere.
+
+## Links
+- Source: https://github.com/iAhmadZain/einvoicectl
+- Rules: https://github.com/iAhmadZain/einvoicectl/blob/main/docs/rules.md
+- Sources per rule: https://github.com/iAhmadZain/einvoicectl/blob/main/docs/provenance.md
