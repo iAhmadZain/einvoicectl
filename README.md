@@ -30,11 +30,50 @@ go build ./cmd/einvoicectl
 ./einvoicectl explain EINV-CO-017
 ./einvoicectl qr decode <base64|file>
 ./einvoicectl rules
+./einvoicectl batch <dir>
 ```
 
 `--profile auto` (the default) picks `zatca` when `cbc:ProfileID` is
 `reporting:1.0`, otherwise `en16931`. Exit codes: 0 clean, 1 findings, 2 usage or
 unreadable input, 3 internal.
+
+## Batch
+
+`batch` is on `main` and is not part of v0.1.0.
+
+```sh
+./einvoicectl batch <dir> [--profile auto|en16931|zatca] [--format jsonl|text]
+                          [--fail-on error|warning|never] [--max-files 2000]
+```
+
+It checks the `.xml` files directly in `<dir>` (no subdirectories), in byte order
+of their names; hidden files and symlinks are ignored. The default output is
+JSONL: one row per file, with `file` (the name only), `version`, `profile`,
+`summary`, `skipped`, `findings` and `truncated` as in `check`, or `file`,
+`version` and `parse_error` for a file that could not be checked. The last row
+has `"type":"summary"` with the counts, the ruleset and `not_checked`.
+
+Exit codes: 0 no findings at `--fail-on`; 1 findings at `--fail-on`, or a file
+that could not be checked (even with `--fail-on never`); 2 usage, not a readable
+directory, no `.xml` files, or more than `--max-files`; 3 internal.
+
+## Pilot report
+
+```sh
+scripts/pilot-report.sh <dir> [--profile auto|en16931|zatca] [--client-label LABEL] [--out pilot-out]
+```
+
+Needs bash, python3 and Go (or `EINVOICECTL=/path/to/einvoicectl`). It writes
+`pilot-report.md` (findings grouped by root cause) and `pilot-findings.csv`,
+neither with file names or invoice values, and `PRIVATE-invoice-index.csv`,
+which maps `invoice_001` to file names and stays with you.
+
+To add the official ZATCA SDK result, read its terms
+(https://sandbox.zatca.gov.sa/downloadSDK), then set `PILOT_SDK_ACCEPT_TERMS=1`
+or `PILOT_SDK_ZIP=/path/to/sdk.zip`. This needs unzip and Docker. The archive
+must be the pinned R3.4.9 release unless `PILOT_SDK_SHA256` says otherwise. The
+SDK is not part of this repository. Terms for pilot data are drafted in
+[docs/pilot-terms.md](docs/pilot-terms.md).
 
 Rules are listed in [docs/rules.md](docs/rules.md); what each one rests on is in
 [docs/provenance.md](docs/provenance.md). `scripts/build-demo.sh` rebuilds the
@@ -81,7 +120,7 @@ ZATCA will accept the invoice. Use both.
 | MCP server | W2 | done |
 | Differential check against official validators | W3 | done |
 | v0.1.0 release | W3 | done |
-| `batch` | W4 | todo |
+| `batch`, pilot report | W4 | done, unreleased |
 
 ## License
 
