@@ -21,12 +21,12 @@ import (
 // describe them. The handler enforces the same constraints again.
 var validateSchema = json.RawMessage(`{
   "type": "object",
+  "description": "Give exactly one of xml or path (enforced by the server; no root-level oneOf so every client accepts the schema).",
   "properties": {
-    "xml": {"type": "string", "description": "UBL 2.1 invoice XML text, at most 10 MiB"},
-    "path": {"type": "string", "description": "path to a local .xml file (needs --allow-dir)"},
+    "xml": {"type": "string", "description": "UBL 2.1 invoice XML text, at most 10 MiB. Give exactly one of xml or path."},
+    "path": {"type": "string", "description": "path to a local .xml file (needs --allow-dir). Alternative to xml."},
     "profile": {"type": "string", "enum": ["auto", "en16931", "zatca"], "description": "default auto"}
-  },
-  "oneOf": [{"required": ["xml"]}, {"required": ["path"]}]
+  }
 }`)
 
 // validateIn uses pointers to tell an empty argument from an absent one.
