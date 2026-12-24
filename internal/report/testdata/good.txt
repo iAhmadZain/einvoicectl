@@ -1,1 +1,1 @@
-no findings in 11 of 11 rules (0 skipped) · profile en16931 · einvoicectl 0.0.0-test
+no findings in 17 of 17 rules (0 skipped) · profile en16931 · einvoicectl 0.0.0-test

@@ -1,3 +1,5 @@
+✗ EINV-CO-015  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount  "103,50" is not a decimal number
+✗ EINV-CO-016  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount  "103,50" is not a decimal number
 ✗ EINV-S-002  /ubl:Invoice/cbc:ID  invoice number (BT-1) is missing or empty
 ✗ EINV-S-003  /ubl:Invoice/cbc:IssueDate  issue date (BT-2) "2026-02-30" is not a calendar date in YYYY-MM-DD form
 ✗ EINV-S-005  /ubl:Invoice/cbc:DocumentCurrencyCode  invoice currency code (BT-5) "SR" is not an ISO 4217 code
@@ -5,4 +7,6 @@
 ✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount  PayableAmount (BT-115) is missing or empty
 ✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount  TaxInclusiveAmount (BT-112): amount "103,50" is not a decimal
 ✗ EINV-S-011  /ubl:Invoice/cac:TaxTotal  no VAT total (BT-110) in the document currency
-7 errors, 0 warnings from 11 rules (0 skipped) · profile en16931 · einvoicectl 0.0.0-test
+- EINV-CO-014  skipped: required input missing: /ubl:Invoice/cac:TaxTotal/cbc:TaxAmount in the document currency
+- EINV-CO-017  skipped: required input missing: /ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal
+9 errors, 0 warnings from 15 rules (2 skipped) · profile en16931 · einvoicectl 0.0.0-test

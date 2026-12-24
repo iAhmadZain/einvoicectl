@@ -93,7 +93,7 @@ func TestNewFillsIdentity(t *testing.T) {
 	d.Raw = []byte("abc")
 	r := New(d, Options{Profile: "zatca", Version: "1.2.3", Now: now})
 	got := []string{r.Tool, r.Version, r.Ruleset, r.GeneratedAt, r.InputSHA256B64, r.InputSHA256Note, r.ProfileRequested, r.ProfileResolved, r.Root}
-	want := []string{"einvoicectl", "1.2.3", "en16931-1.3.17+zatca (subset: 13 rules)", "2026-01-15T10:30:00Z",
+	want := []string{"einvoicectl", "1.2.3", "en16931-1.3.17+zatca (subset: 19 rules)", "2026-01-15T10:30:00Z",
 		"ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=",
 		"hash of the input bytes for identification only; not the ZATCA invoice hash", "zatca", "zatca", "Invoice"}
 	for i := range want {

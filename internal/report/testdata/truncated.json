@@ -1,7 +1,7 @@
 {
   "tool": "einvoicectl",
   "version": "0.0.0-test",
-  "ruleset": "en16931-1.3.17+zatca (subset: 13 rules)",
+  "ruleset": "en16931-1.3.17+zatca (subset: 19 rules)",
   "generated_at": "MASKED",
   "file": "bomb.xml",
   "input_sha256_base64": "52pN0ZnaoUTOuf86UZeNSEO2Y3//Qy+ACANfuc40PtI=",
@@ -12,12 +12,37 @@
   "summary": {
     "errors": 15013,
     "warnings": 0,
-    "rules_run": 11,
+    "rules_run": 17,
     "rules_evaluated": 11,
-    "rules_skipped": 0,
-    "rules_implemented": 13
+    "rules_skipped": 6,
+    "rules_implemented": 19
   },
-  "skipped": [],
+  "skipped": [
+    {
+      "rule_id": "EINV-CO-010",
+      "reason": "required input missing: /ubl:Invoice/cac:LegalMonetaryTotal/cbc:LineExtensionAmount"
+    },
+    {
+      "rule_id": "EINV-CO-013",
+      "reason": "required input missing: /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount"
+    },
+    {
+      "rule_id": "EINV-CO-014",
+      "reason": "required input missing: /ubl:Invoice/cac:TaxTotal/cbc:TaxAmount in the document currency"
+    },
+    {
+      "rule_id": "EINV-CO-015",
+      "reason": "required input missing: /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount"
+    },
+    {
+      "rule_id": "EINV-CO-016",
+      "reason": "required input missing: /ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount"
+    },
+    {
+      "rule_id": "EINV-CO-017",
+      "reason": "required input missing: /ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal"
+    }
+  ],
   "findings": [
     {
       "rule_id": "EINV-P-001",

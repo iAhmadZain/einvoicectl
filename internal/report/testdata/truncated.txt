@@ -61,5 +61,11 @@
 ✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount  TaxInclusiveAmount (BT-112) is missing or empty
 ✗ EINV-S-011  /ubl:Invoice/cac:TaxTotal  no VAT total (BT-110) in the document currency
 ✗ EINV-S-011  /ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal  no VAT breakdown group (BG-23)
+- EINV-CO-010  skipped: required input missing: /ubl:Invoice/cac:LegalMonetaryTotal/cbc:LineExtensionAmount
+- EINV-CO-013  skipped: required input missing: /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount
+- EINV-CO-014  skipped: required input missing: /ubl:Invoice/cac:TaxTotal/cbc:TaxAmount in the document currency
+- EINV-CO-015  skipped: required input missing: /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount
+- EINV-CO-016  skipped: required input missing: /ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount
+- EINV-CO-017  skipped: required input missing: /ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal
 … 14950 findings not listed (rules: EINV-P-001, EINV-S-009)
-15013 errors, 0 warnings from 11 rules (0 skipped) · profile en16931 · einvoicectl 0.0.0-test
+15013 errors, 0 warnings from 11 rules (6 skipped) · profile en16931 · einvoicectl 0.0.0-test
