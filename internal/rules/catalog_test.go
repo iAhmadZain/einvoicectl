@@ -61,6 +61,11 @@ func TestIndexOrPanicRejectsBadRules(t *testing.T) {
 		{"empty title", "empty Title", func(r *Rule) { r.Title = "" }},
 		{"empty reference", "empty Reference", func(r *Rule) { r.Reference = "" }},
 		{"empty explanation", "empty Explanation", func(r *Rule) { r.Explanation = "" }},
+		{"no profiles", "empty Profiles", func(r *Rule) { r.Profiles = nil }},
+		{"unknown profile", "unknown profile", func(r *Rule) { r.Profiles = []Profile{"peppol"} }},
+		{"unknown family", "bad Family", func(r *Rule) { r.Family = "other" }},
+		{"empty severity", "bad Severity", func(r *Rule) { r.Severity = "" }},
+		{"unknown severity", "bad Severity", func(r *Rule) { r.Severity = "info" }},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

@@ -10,7 +10,6 @@ import (
 //go:generate go run ../../cmd/gen-rules -o ../../docs/rules.md
 
 // catalog is the single registration point for rules, reviewed in diffs.
-// Real rules start in W1.
 var catalog = []Rule{}
 
 // byID is filled in init, not by its declaration: rule Check funcs call
@@ -21,6 +20,8 @@ var byID map[string]Rule
 func init() { byID = indexOrPanic(catalog) }
 
 var idFormat = regexp.MustCompile(`^EINV-(S|CO|QR)-\d{3}$`)
+
+var families = []string{"structure", "arithmetic", "qr"}
 
 // indexOrPanic validates rs and indexes it by ID. A bad catalog is a
 // programming error, so it panics.
@@ -39,6 +40,14 @@ func indexOrPanic(rs []Rule) map[string]Rule {
 			problem = "empty Reference"
 		case r.Explanation == "":
 			problem = "empty Explanation"
+		case !slices.Contains(families, r.Family):
+			problem = "bad Family"
+		case r.Severity != SeverityError && r.Severity != SeverityWarning:
+			problem = "bad Severity"
+		case len(r.Profiles) == 0:
+			problem = "empty Profiles"
+		case slices.ContainsFunc(r.Profiles, func(p Profile) bool { return p != EN16931 && p != ZATCA }):
+			problem = "unknown profile"
 		}
 		if problem != "" {
 			panic(fmt.Sprintf("rules: %s: %q", problem, r.ID))
@@ -52,7 +61,16 @@ func indexOrPanic(rs []Rule) map[string]Rule {
 }
 
 // All returns a copy of the catalog.
-func All() []Rule { return slices.Clone(catalog) }
+func All() []Rule {
+	out := slices.Clone(catalog)
+	for i := range out {
+		out[i].Profiles = slices.Clone(out[i].Profiles)
+	}
+	return out
+}
+
+// Count returns the number of rules in the catalog.
+func Count() int { return len(catalog) }
 
 // Find returns the rule with the given ID.
 func Find(id string) (Rule, bool) {
