@@ -4,10 +4,20 @@ A small EN 16931 / ZATCA pre-check for agents, in Go.
 
 > Pre-check for a **subset** of EN 16931 / ZATCA UBL rules (22 rules listed in docs/rules.md). Not a compliance certificate. Does not check hashes or signatures, does not validate against XSD or Schematron, does not submit to Fatoora, Peppol, KSeF or SDI. Not affiliated with or endorsed by ZATCA.
 
-**Status:** pre-release. 22 rules are implemented; there is no tagged release yet.
+**Status:** v0.1.0, the first tagged release. 22 rules are implemented.
 `--profile en16931` runs 17 of them and `--profile zatca` runs all 22. How the
 results compare with the official validators, including every disagreement, is in
 [docs/differential.md](docs/differential.md).
+
+## Install
+
+Prebuilt archives for linux/darwin on amd64/arm64 (with `SHA256SUMS`) are on
+[the Releases page](https://github.com/iAhmadZain/einvoicectl/releases). With Go
+1.25 or later:
+
+```sh
+go install github.com/iAhmadZain/einvoicectl/cmd/einvoicectl@v0.1.0
+```
 
 ## Build from source
 
@@ -70,7 +80,7 @@ ZATCA will accept the invoice. Use both.
 | Remaining 14 rules, `explain`, `qr decode`, demo page | W2 | done |
 | MCP server | W2 | done |
 | Differential check against official validators | W3 | done |
-| v0.1.0 release | W3 | todo |
+| v0.1.0 release | W3 | done |
 | `batch` | W4 | todo |
 
 ## License
