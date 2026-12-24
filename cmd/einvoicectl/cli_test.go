@@ -85,15 +85,6 @@ func TestUsageErrors(t *testing.T) {
 	}
 }
 
-func TestNotImplemented(t *testing.T) {
-	for _, cmd := range []string{"batch"} {
-		code, out, errOut := exec(cmd, "x", "--format", "json")
-		if code != 2 || out != "" || !strings.Contains(errOut, cmd+": not implemented yet") {
-			t.Errorf("%s: code %d, stdout %q, stderr %q", cmd, code, out, errOut)
-		}
-	}
-}
-
 func TestGuardRecoversPanic(t *testing.T) {
 	var errOut bytes.Buffer
 	if code := guard(&errOut, func() int { panic("boom") }); code != 3 {

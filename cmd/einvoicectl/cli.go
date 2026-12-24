@@ -17,6 +17,11 @@ commands:
       --format text|json             (default text)
       --profile auto|en16931|zatca   (default auto)
       --fail-on error|warning|never  (default error)
+  batch <dir>        check every .xml file directly in <dir>
+      --format jsonl|text            (default jsonl)
+      --profile auto|en16931|zatca   (default auto)
+      --fail-on error|warning|never  (default error)
+      --max-files <n>                (default 2000)
   version            print the version
   rules [--json]     list implemented rules
   explain <id>       describe one rule (--json)
@@ -27,8 +32,7 @@ commands:
                      read .xml files under <dir>
 
 exit codes: 0 clean, 1 findings at --fail-on, 2 usage or unreadable input, 3 internal
-
-not implemented yet: batch
+batch: a file that cannot be read gets its own row and exit code 1
 `
 
 // run dispatches args[0] and returns the process exit code.
@@ -51,8 +55,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case "mcp":
 		return runMCP(rest, stdin, stdout, stderr)
 	case "batch":
-		fmt.Fprintf(stderr, "einvoicectl: %s: not implemented yet\n", cmd)
-		return exitUsage
+		return runBatch(rest, stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "einvoicectl: unknown command %q\n%s", cmd, usage)
 		return exitUsage
