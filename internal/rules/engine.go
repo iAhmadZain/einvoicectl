@@ -60,7 +60,7 @@ func Run(d *ubl.Doc, p Profile) (findings []Finding, skipped []SkippedRule, s Su
 			continue
 		}
 		s.RulesRun++
-		switch o := r.Check(d); o.Status {
+		switch o := r.Check(d, p); o.Status {
 		case Pass:
 			s.RulesEvaluated++
 		case Fail:

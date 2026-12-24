@@ -18,7 +18,7 @@ func testRule(id string) Rule {
 		Severity:    SeverityError,
 		Reference:   "reference",
 		Explanation: "explanation",
-		Check:       func(*ubl.Doc) Outcome { return Outcome{Status: Pass} },
+		Check:       func(*ubl.Doc, Profile) Outcome { return Outcome{Status: Pass} },
 	}
 }
 

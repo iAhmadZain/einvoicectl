@@ -25,11 +25,16 @@ func okDoc() *ubl.Doc {
 
 func check(t *testing.T, id string, d *ubl.Doc) Outcome {
 	t.Helper()
+	return checkAs(t, id, d, EN16931)
+}
+
+func checkAs(t *testing.T, id string, d *ubl.Doc, p Profile) Outcome {
+	t.Helper()
 	r, ok := Find(id)
 	if !ok {
 		t.Fatalf("%s is not in the catalog", id)
 	}
-	return r.Check(d)
+	return r.Check(d, p)
 }
 
 func TestShippedRuleIDs(t *testing.T) {
@@ -45,7 +50,7 @@ func TestShippedRuleIDs(t *testing.T) {
 
 func TestShippedRulesPassOnOKDoc(t *testing.T) {
 	for _, r := range All() {
-		if o := r.Check(okDoc()); o.Status != Pass || len(o.Findings) != 0 {
+		if o := r.Check(okDoc(), EN16931); o.Status != Pass || len(o.Findings) != 0 {
 			t.Errorf("%s: %+v", r.ID, o)
 		}
 	}
@@ -72,7 +77,9 @@ func TestStructureRules(t *testing.T) {
 
 		{"EINV-S-004", "missing", func(d *ubl.Doc) { d.TypeCode = "" }, []string{"missing or empty"}},
 		{"EINV-S-004", "commercial invoice", func(d *ubl.Doc) { d.TypeCode = "380" }, nil},
-		{"EINV-S-004", "credit note", func(d *ubl.Doc) { d.TypeCode = "381" }, nil},
+		{"EINV-S-004", "credit note under en16931", func(d *ubl.Doc) { d.TypeCode = "381" },
+			[]string{"381 is a credit-note type code; credit notes are out of scope in v0.1"}},
+		{"EINV-S-004", "name is not checked under en16931", func(d *ubl.Doc) { d.TypeCodeName = "x" }, nil},
 		{"EINV-S-004", "debit note", func(d *ubl.Doc) { d.TypeCode = "383" }, nil},
 		{"EINV-S-004", "unknown", func(d *ubl.Doc) { d.TypeCode = "999" }, []string{`"999"`}},
 		{"EINV-S-004", "two codes", func(d *ubl.Doc) { d.TypeCode = "380 381" }, []string{`"380 381"`}},
@@ -110,5 +117,27 @@ func TestStructureRules(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestTypeCodeUnderZATCA(t *testing.T) {
+	for _, c := range []struct {
+		code, name string
+		want       Status
+	}{
+		{"381", "0100000", Pass},
+		{"381", "", Pass},
+		{"388", "0200000", Pass},
+		{"388", "0111111", Pass},
+		{"388", "0300000", Fail}, // subtype is 01 or 02
+		{"388", "010000", Fail},  // six positions
+		{"388", "0100002", Fail}, // flags are 0 or 1
+		{"999", "0100000", Fail},
+	} {
+		d := okDoc()
+		d.TypeCode, d.TypeCodeName = c.code, c.name
+		if o := checkAs(t, "EINV-S-004", d, ZATCA); o.Status != c.want {
+			t.Errorf("%s name %q: %+v, want %s", c.code, c.name, o, c.want)
+		}
 	}
 }

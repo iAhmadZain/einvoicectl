@@ -51,5 +51,7 @@ type Rule struct {
 	Severity    Severity
 	Reference   string
 	Explanation string // plain language, says what to do
-	Check       func(*ubl.Doc) Outcome
+	// Check receives the resolved profile. This deviates from the v2 plan as
+	// reviewed (func(*ubl.Doc) Outcome): some checks differ between profiles.
+	Check func(*ubl.Doc, Profile) Outcome
 }

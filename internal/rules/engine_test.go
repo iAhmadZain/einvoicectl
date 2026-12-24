@@ -13,7 +13,7 @@ func fakeRule(id string, sev Severity, o Outcome, profiles ...Profile) Rule {
 	if len(profiles) > 0 {
 		r.Profiles = profiles
 	}
-	r.Check = func(*ubl.Doc) Outcome { return o }
+	r.Check = func(*ubl.Doc, Profile) Outcome { return o }
 	return r
 }
 
