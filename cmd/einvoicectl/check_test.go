@@ -61,7 +61,7 @@ func TestCheckStdin(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, r := checkJSON(t, string(b), "-", "--profile", "zatca")
-	if code != 0 || r.File != "" || r.ProfileRequested != "zatca" || r.ProfileResolved != "zatca" || r.Summary.RulesRun != 19 {
+	if code != 0 || r.File != "" || r.ProfileRequested != "zatca" || r.ProfileResolved != "zatca" || r.Summary.RulesRun != 22 {
 		t.Fatalf("code %d, %+v", code, r)
 	}
 }
@@ -124,5 +124,30 @@ func TestCheckWriteFailureIsInternal(t *testing.T) {
 	var errOut bytes.Buffer
 	if code := run([]string{"check", goodXML}, strings.NewReader(""), brokenWriter{}, &errOut); code != 3 {
 		t.Fatalf("code %d, stderr %q", code, errOut.String())
+	}
+}
+
+// The shipped synthetic fixtures, under each profile.
+func TestCheckFixtures(t *testing.T) {
+	for _, c := range []struct {
+		file, profile, resolved       string
+		code, run, evaluated, skipped int
+	}{
+		{"good.xml", "auto", "en16931", 0, 17, 17, 0},
+		{"good.xml", "en16931", "en16931", 0, 17, 17, 0},
+		{"good.xml", "zatca", "zatca", 0, 22, 19, 3}, // standard invoice, no QR yet
+		{"zatca_good.xml", "auto", "zatca", 0, 22, 22, 0},
+		{"zatca_good.xml", "en16931", "en16931", 0, 17, 17, 0},
+		{"zatca_good.xml", "zatca", "zatca", 0, 22, 22, 0},
+		{"bad.xml", "auto", "en16931", 1, 17, 0, 0},
+	} {
+		code, r := checkJSON(t, "", "../../testdata/"+c.file, "--profile", c.profile)
+		s := r.Summary
+		if code != c.code || r.ProfileResolved != c.resolved || s.RulesRun != c.run {
+			t.Errorf("%s %s: code %d, resolved %s, %+v", c.file, c.profile, code, r.ProfileResolved, s)
+		}
+		if c.code == 0 && (s.Errors != 0 || s.Warnings != 0 || s.RulesEvaluated != c.evaluated || s.RulesSkipped != c.skipped) {
+			t.Errorf("%s %s: %+v %+v", c.file, c.profile, s, r.Findings)
+		}
 	}
 }

@@ -49,15 +49,17 @@ func TestShippedRuleIDs(t *testing.T) {
 	for _, r := range All() {
 		got = append(got, r.ID)
 	}
-	want := []string{"EINV-S-001", "EINV-S-002", "EINV-S-003", "EINV-S-004", "EINV-S-005", "EINV-S-006", "EINV-S-007", "EINV-S-008", "EINV-S-009", "EINV-S-010", "EINV-S-011", "EINV-S-012", "EINV-S-013", "EINV-CO-010", "EINV-CO-013", "EINV-CO-014", "EINV-CO-015", "EINV-CO-016", "EINV-CO-017"}
+	want := []string{"EINV-S-001", "EINV-S-002", "EINV-S-003", "EINV-S-004", "EINV-S-005", "EINV-S-006", "EINV-S-007", "EINV-S-008", "EINV-S-009", "EINV-S-010", "EINV-S-011", "EINV-S-012", "EINV-S-013", "EINV-CO-010", "EINV-CO-013", "EINV-CO-014", "EINV-CO-015", "EINV-CO-016", "EINV-CO-017", "EINV-QR-001", "EINV-QR-002", "EINV-QR-003"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("catalog IDs %q, want %q", got, want)
 	}
 }
 
 func TestShippedRulesPassOnOKDoc(t *testing.T) {
+	d := okDoc()
+	d.QR = qrPayload(t, nil)
 	for _, r := range All() {
-		if o := r.Check(okDoc(), ZATCA); o.Status != Pass || len(o.Findings) != 0 {
+		if o := r.Check(d, ZATCA); o.Status != Pass || len(o.Findings) != 0 {
 			t.Errorf("%s: %+v", r.ID, o)
 		}
 	}

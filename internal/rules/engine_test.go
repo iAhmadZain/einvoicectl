@@ -103,9 +103,10 @@ func TestResolve(t *testing.T) {
 	}{
 		{"", "", "auto", EN16931},
 		{"urn:cen.eu:en16931:2017", "", "auto", EN16931},
-		{"urn:example:ZATCA:synthetic", "", "auto", ZATCA},
-		{"", "reporting:1.0", "auto", EN16931}, // not used until confirmed (T2.0)
-		{"urn:zatca", "", "en16931", EN16931},
+		{"urn:example:zatca:synthetic", "", "auto", EN16931}, // not a documented marker
+		{"", "reporting:1.0", "auto", ZATCA},
+		{"", "reporting:1.0x", "auto", EN16931},
+		{"", "reporting:1.0", "en16931", EN16931},
 		{"", "", "zatca", ZATCA},
 	}
 	for _, c := range cases {

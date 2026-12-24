@@ -3,6 +3,11 @@
 // apart from surrounding XML whitespace; rules decide what they mean.
 package ubl
 
+import (
+	"regexp"
+	"strings"
+)
+
 // PartyID is a party identifier and its schemeID.
 type PartyID struct{ ID, Scheme string }
 
@@ -128,7 +133,15 @@ func (d *Doc) InvoiceTaxTotal() (*TaxTotal, bool) {
 	return first, first != nil
 }
 
-// IsSimplified reports whether the invoice is a ZATCA simplified invoice. The
-// meaning of TypeCodeName has not been confirmed against the ZATCA
-// specification (task T2.0), so the result is always unknown for now.
-func (d *Doc) IsSimplified() (simplified, known bool) { return false, false }
+// transactionCode is the shape of @name under ZATCA (BR-KSA-06, "NNPNESB"): a
+// subtype, 01 (tax) or 02 (simplified), followed by five flags.
+var transactionCode = regexp.MustCompile(`^0[12][01]{5}$`)
+
+// IsSimplified reports whether the invoice is a ZATCA simplified invoice. It is
+// known only when TypeCodeName is a well-formed transaction code.
+func (d *Doc) IsSimplified() (simplified, known bool) {
+	if !transactionCode.MatchString(d.TypeCodeName) {
+		return false, false
+	}
+	return strings.HasPrefix(d.TypeCodeName, "02"), true
+}

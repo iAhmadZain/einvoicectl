@@ -342,10 +342,14 @@ func TestInvoiceTaxTotal(t *testing.T) {
 	}
 }
 
-func TestIsSimplifiedIsUnknownUntilT20(t *testing.T) {
-	for _, name := range []string{"", "0100000", "0200000"} {
-		if _, known := (&Doc{TypeCodeName: name}).IsSimplified(); known {
-			t.Errorf("%q: reported as known", name)
+func TestIsSimplified(t *testing.T) {
+	for name, want := range map[string][2]bool{
+		"0100000": {false, true}, "0111111": {false, true}, "0200000": {true, true},
+		"": {}, "0300000": {}, "02": {}, "02000000": {}, "0200002": {},
+	} {
+		simplified, known := (&Doc{TypeCodeName: name}).IsSimplified()
+		if want != [2]bool{simplified, known} {
+			t.Errorf("%q: simplified %v, known %v", name, simplified, known)
 		}
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
-	"strings"
 
 	"github.com/iAhmadZain/einvoicectl/internal/ubl"
 )
@@ -43,15 +42,18 @@ type SkippedRule struct {
 	Reason string `json:"reason"`
 }
 
+// zatcaProfileID is the business process ZATCA requires (BR-KSA-EN16931-01).
+const zatcaProfileID = "reporting:1.0"
+
 // Resolve turns a requested profile ("auto", "en16931" or "zatca") into the
-// profile to run. "auto" selects ZATCA only when CustomizationID mentions it;
-// ProfileID is not consulted until its values are confirmed (task T2.0).
+// profile to run. "auto" selects ZATCA when ProfileID is "reporting:1.0". No
+// CustomizationID marker was found in the ZATCA documents, so none is used.
 func Resolve(d *ubl.Doc, requested string) Profile {
 	switch Profile(requested) {
 	case EN16931, ZATCA:
 		return Profile(requested)
 	}
-	if strings.Contains(strings.ToLower(d.CustomizationID), "zatca") {
+	if d.ProfileID == zatcaProfileID {
 		return ZATCA
 	}
 	return EN16931

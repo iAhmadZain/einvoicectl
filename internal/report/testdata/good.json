@@ -1,7 +1,7 @@
 {
   "tool": "einvoicectl",
   "version": "0.0.0-test",
-  "ruleset": "en16931-1.3.17+zatca (subset: 19 rules)",
+  "ruleset": "en16931-1.3.17+zatca (subset: 22 rules)",
   "generated_at": "MASKED",
   "file": "good.xml",
   "input_sha256_base64": "CGXwDgrY4x/O+mLpFW4vgovq53teiBTocnzlFOoLFao=",
@@ -15,7 +15,7 @@
     "rules_run": 17,
     "rules_evaluated": 17,
     "rules_skipped": 0,
-    "rules_implemented": 19
+    "rules_implemented": 22
   },
   "skipped": [],
   "findings": [],

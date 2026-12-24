@@ -92,10 +92,6 @@ func ruleS003() Rule {
 		})
 }
 
-// transactionCode is the shape of @name under ZATCA (BR-KSA-06, "NNPNESB"): a
-// subtype, 01 or 02, followed by five flags.
-var transactionCode = regexp.MustCompile(`^0[12][01]{5}$`)
-
 func ruleS004() Rule {
 	return structureRule("EINV-S-004", "Invoice type code is in the code list",
 		"EN16931 BR-04, BR-CL-01 "+artefacts+"; ZATCA: 381 accepted, @name per BR-KSA-06",
@@ -112,7 +108,7 @@ func ruleS004() Rule {
 			case d.TypeCode != creditNoteCode && !invoiceTypeCodes[d.TypeCode]:
 				problems = one(loc, "invoice type code (BT-3) %q is not in the accepted code list", d.TypeCode)
 			}
-			if p == ZATCA && d.TypeCodeName != "" && !transactionCode.MatchString(d.TypeCodeName) {
+			if _, known := d.IsSimplified(); p == ZATCA && d.TypeCodeName != "" && !known {
 				problems = append(problems, one(loc+"/@name", "transaction code %q is not 01 or 02 followed by five 0/1 flags", d.TypeCodeName)...)
 			}
 			return problems
