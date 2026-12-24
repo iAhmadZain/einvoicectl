@@ -4,3 +4,4 @@ __pycache__/
 /einvoicectl
 *.test
 .DS_Store
+pilot-out/
