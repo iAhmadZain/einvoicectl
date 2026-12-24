@@ -5,7 +5,6 @@ import (
 	"regexp"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/iAhmadZain/einvoicectl/internal/num"
 	"github.com/iAhmadZain/einvoicectl/internal/ubl"
@@ -13,7 +12,6 @@ import (
 
 const (
 	artefacts     = "(validation-1.3.17)"
-	maxIDLength   = 50
 	creditNoteZAT = "381" // credit notes use the Invoice root under ZATCA
 )
 
@@ -64,15 +62,12 @@ func ruleS001() Rule {
 
 func ruleS002() Rule {
 	return structureRule("EINV-S-002", "Invoice number is present",
-		"EN16931 BR-02 "+artefacts+"; the 50-character limit is an einvoicectl limit, not part of BR-02",
-		"Every invoice needs a number in cbc:ID. Set a non-empty number of at most 50 characters.",
+		"EN16931 BR-02 "+artefacts,
+		"Every invoice needs a number in cbc:ID. Set a non-empty invoice number.",
 		func(d *ubl.Doc) []problem {
 			const loc = "/ubl:Invoice/cbc:ID"
 			if blank(d.ID) {
 				return one(loc, "invoice number (BT-1) is missing or empty")
-			}
-			if n := utf8.RuneCountInString(d.ID); n > maxIDLength {
-				return one(loc, "invoice number (BT-1) has %d characters; the limit is %d", n, maxIDLength)
 			}
 			return nil
 		})

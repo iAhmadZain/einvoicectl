@@ -62,8 +62,7 @@ func TestStructureRules(t *testing.T) {
 
 		{"EINV-S-002", "missing", func(d *ubl.Doc) { d.ID = "" }, []string{"missing or empty"}},
 		{"EINV-S-002", "blank", func(d *ubl.Doc) { d.ID = " \n" }, []string{"missing or empty"}},
-		{"EINV-S-002", "50 characters", func(d *ubl.Doc) { d.ID = strings.Repeat("é", 50) }, nil},
-		{"EINV-S-002", "51 characters", func(d *ubl.Doc) { d.ID = strings.Repeat("x", 51) }, []string{"51 characters"}},
+		{"EINV-S-002", "long number (BR-02 sets no limit)", func(d *ubl.Doc) { d.ID = strings.Repeat("x", 500) }, nil},
 
 		{"EINV-S-003", "missing", func(d *ubl.Doc) { d.IssueDate = "" }, []string{"missing or empty"}},
 		{"EINV-S-003", "leap day", func(d *ubl.Doc) { d.IssueDate = "2028-02-29" }, nil},
