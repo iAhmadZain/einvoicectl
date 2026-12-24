@@ -13,6 +13,10 @@ under the European Union Public Licence 1.2 (EUPL-1.2).
 einvoicectl uses its own rule IDs (EINV-*) and its own wording. No EN 16931
 Schematron, XSLT or test fixture is included in this repository.
 
+The invoice type-code list (UNTDID 1001 subset per BR-CL-01), the ISO 4217
+currency list (BR-CL-04) and the ISO 3166-1 country list (BR-CL-14) are taken as
+factual code lists from the EN 16931 validation artefacts (EUPL-1.2).
+
 No affiliation
 --------------
 This project is not affiliated with or endorsed by ZATCA (the Zakat, Tax and
