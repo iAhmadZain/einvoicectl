@@ -16,12 +16,13 @@ var version = "dev"
 // Exit codes.
 const (
 	exitOK       = 0
+	exitFindings = 1
 	exitUsage    = 2
 	exitInternal = 3
 )
 
 func main() {
-	os.Exit(guard(os.Stderr, func() int { return run(os.Args[1:], os.Stdout, os.Stderr) }))
+	os.Exit(guard(os.Stderr, func() int { return run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr) }))
 }
 
 // guard turns a panic into exitInternal.

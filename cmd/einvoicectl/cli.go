@@ -13,14 +13,20 @@ import (
 const usage = `usage: einvoicectl <command> [flags]
 
 commands:
+  check <file|->     check one UBL invoice; "-" reads stdin
+      --format text|json             (default text)
+      --profile auto|en16931|zatca   (default auto)
+      --fail-on error|warning|never  (default error)
   version            print the version
   rules [--json]     list implemented rules
 
-not implemented yet: check, explain, qr, batch, mcp
+exit codes: 0 clean, 1 findings at --fail-on, 2 usage or unreadable input, 3 internal
+
+not implemented yet: explain, qr, batch, mcp
 `
 
 // run dispatches args[0] and returns the process exit code.
-func run(args []string, stdout, stderr io.Writer) int {
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return exitUsage
@@ -30,7 +36,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runVersion(rest, stdout, stderr)
 	case "rules":
 		return runRules(rest, stdout, stderr)
-	case "check", "explain", "qr", "batch", "mcp":
+	case "check":
+		return runCheck(rest, stdin, stdout, stderr)
+	case "explain", "qr", "batch", "mcp":
 		fmt.Fprintf(stderr, "einvoicectl: %s: not implemented yet\n", cmd)
 		return exitUsage
 	default:
