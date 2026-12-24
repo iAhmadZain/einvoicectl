@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:a="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:b="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <b:CustomizationID>urn:cen.eu:en16931:2017</b:CustomizationID>
+  <b:ProfileID>reporting:1.0</b:ProfileID>
+  <b:ID>INV-0001</b:ID>
+  <b:UUID>00000000-0000-4000-8000-000000000001</b:UUID>
+  <b:IssueDate>2026-01-15</b:IssueDate>
+  <b:IssueTime>10:30:00</b:IssueTime>
+  <b:InvoiceTypeCode name="0100000">388</b:InvoiceTypeCode>
+  <b:DocumentCurrencyCode>SAR</b:DocumentCurrencyCode>
+  <b:TaxCurrencyCode>SAR</b:TaxCurrencyCode>
+  <a:AdditionalDocumentReference>
+    <b:ID>ICV</b:ID>
+  </a:AdditionalDocumentReference>
+  <a:AdditionalDocumentReference>
+    <a:Attachment>
+      <b:EmbeddedDocumentBinaryObject mimeCode="text/plain">c3ludGhldGlj</b:EmbeddedDocumentBinaryObject>
+    </a:Attachment>
+    <b:ID>QR</b:ID>
+  </a:AdditionalDocumentReference>
+  <a:AccountingSupplierParty>
+    <a:Party>
+      <b:EndpointID schemeID="9999">seller@example.com</b:EndpointID>
+      <a:PartyIdentification><b:ID schemeID="CRN">0000000000</b:ID></a:PartyIdentification>
+      <a:PartyName><b:Name>Example Shop</b:Name></a:PartyName>
+      <a:PostalAddress>
+        <b:StreetName>Example Street</b:StreetName>
+        <b:CityName>Example City</b:CityName>
+        <b:PostalZone>00000</b:PostalZone>
+        <a:Country><b:IdentificationCode>SA</b:IdentificationCode></a:Country>
+      </a:PostalAddress>
+      <a:PartyTaxScheme>
+        <b:CompanyID>300000000000003</b:CompanyID>
+        <a:TaxScheme><b:ID>VAT</b:ID></a:TaxScheme>
+      </a:PartyTaxScheme>
+      <a:PartyLegalEntity><b:RegistrationName>Example Trading Est.</b:RegistrationName></a:PartyLegalEntity>
+    </a:Party>
+  </a:AccountingSupplierParty>
+  <a:AccountingCustomerParty>
+    <a:Party>
+      <a:PartyLegalEntity><b:RegistrationName>Sample Buyer Co.</b:RegistrationName></a:PartyLegalEntity>
+    </a:Party>
+  </a:AccountingCustomerParty>
+  <a:AllowanceCharge>
+    <b:ChargeIndicator>false</b:ChargeIndicator>
+    <b:AllowanceChargeReason>Sample discount</b:AllowanceChargeReason>
+    <b:MultiplierFactorNumeric>10</b:MultiplierFactorNumeric>
+    <b:Amount currencyID="SAR">10.00</b:Amount>
+    <b:BaseAmount currencyID="SAR">100.00</b:BaseAmount>
+    <a:TaxCategory><b:ID>S</b:ID><b:Percent>15</b:Percent></a:TaxCategory>
+  </a:AllowanceCharge>
+  <a:TaxTotal>
+    <b:TaxAmount currencyID="SAR">13.50</b:TaxAmount>
+  </a:TaxTotal>
+  <a:TaxTotal>
+    <b:TaxAmount currencyID="SAR">13.50</b:TaxAmount>
+    <a:TaxSubtotal>
+      <b:TaxableAmount currencyID="SAR">90.00</b:TaxableAmount>
+      <b:TaxAmount currencyID="SAR">13.50</b:TaxAmount>
+      <a:TaxCategory><b:ID>S</b:ID><b:Percent>15</b:Percent></a:TaxCategory>
+    </a:TaxSubtotal>
+  </a:TaxTotal>
+  <a:LegalMonetaryTotal>
+    <b:LineExtensionAmount currencyID="SAR">100.00</b:LineExtensionAmount>
+    <b:TaxExclusiveAmount currencyID="SAR">90.00</b:TaxExclusiveAmount>
+    <b:TaxInclusiveAmount currencyID="SAR">103.50</b:TaxInclusiveAmount>
+    <b:AllowanceTotalAmount currencyID="SAR">10.00</b:AllowanceTotalAmount>
+    <b:ChargeTotalAmount currencyID="SAR">0.00</b:ChargeTotalAmount>
+    <b:PrepaidAmount currencyID="SAR">0.00</b:PrepaidAmount>
+    <b:PayableRoundingAmount currencyID="SAR">0.00</b:PayableRoundingAmount>
+    <b:PayableAmount currencyID="SAR">103.50</b:PayableAmount>
+  </a:LegalMonetaryTotal>
+  <a:InvoiceLine>
+    <b:ID>1</b:ID>
+    <b:InvoicedQuantity unitCode="PCE">2</b:InvoicedQuantity>
+    <b:LineExtensionAmount currencyID="SAR">100.00</b:LineExtensionAmount>
+    <a:Item>
+      <b:Name>Sample item</b:Name>
+      <a:ClassifiedTaxCategory><b:ID>S</b:ID><b:Percent>15</b:Percent></a:ClassifiedTaxCategory>
+    </a:Item>
+    <a:Price>
+      <b:PriceAmount currencyID="SAR">50.00</b:PriceAmount>
+      <b:BaseQuantity unitCode="PCE">1</b:BaseQuantity>
+    </a:Price>
+  </a:InvoiceLine>
+</ubl:Invoice>
