@@ -6,6 +6,8 @@ import (
 	"runtime/debug"
 	"strings"
 	"testing"
+
+	"github.com/iAhmadZain/einvoicectl/internal/rules"
 )
 
 func exec(args ...string) (code int, stdout, stderr string) {
@@ -48,7 +50,7 @@ func TestVersionCommand(t *testing.T) {
 
 func TestRulesCommand(t *testing.T) {
 	code, out, errOut := exec("rules")
-	if code != 0 || out != "no rules implemented yet\n" || errOut != "" {
+	if code != 0 || strings.Count(out, "\n") != rules.Count() || !strings.HasPrefix(out, "EINV-S-001  error") || errOut != "" {
 		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errOut)
 	}
 }
@@ -59,8 +61,8 @@ func TestRulesCommandJSON(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &got); err != nil {
 		t.Fatalf("bad JSON %q: %v", out, err)
 	}
-	if code != 0 || got == nil || len(got) != 0 {
-		t.Fatalf("code %d, stdout %q, want []", code, out)
+	if code != 0 || len(got) != rules.Count() || got[0]["id"] != "EINV-S-001" {
+		t.Fatalf("code %d, stdout %q", code, out)
 	}
 }
 

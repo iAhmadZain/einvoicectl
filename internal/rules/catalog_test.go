@@ -108,6 +108,18 @@ func TestAllReturnsCopy(t *testing.T) {
 	}
 }
 
+func TestAllDoesNotExposeTheShippedCatalog(t *testing.T) {
+	first := All()
+	if len(first) == 0 {
+		t.Fatal("empty catalog")
+	}
+	wantID, wantProfile := first[0].ID, first[0].Profiles[0]
+	first[0].ID, first[0].Profiles[0] = "changed", "changed"
+	if got := All()[0]; got.ID != wantID || got.Profiles[0] != wantProfile {
+		t.Fatalf("catalog was modified through All(): %s %v", got.ID, got.Profiles)
+	}
+}
+
 func TestFind(t *testing.T) {
 	useCatalog(t, testRule("EINV-S-001"))
 

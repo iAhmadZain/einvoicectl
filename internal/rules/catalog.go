@@ -10,7 +10,16 @@ import (
 //go:generate go run ../../cmd/gen-rules -o ../../docs/rules.md
 
 // catalog is the single registration point for rules, reviewed in diffs.
-var catalog = []Rule{}
+var catalog = []Rule{
+	ruleS001(),
+	ruleS002(),
+	ruleS003(),
+	ruleS004(),
+	ruleS005(),
+	ruleS006(),
+	ruleS007(),
+	ruleS010(),
+}
 
 // byID is filled in init, not by its declaration: rule Check funcs call
 // newFinding, which reads byID, so "var byID = indexOrPanic(catalog)" would be

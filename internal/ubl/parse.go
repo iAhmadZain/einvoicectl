@@ -26,8 +26,11 @@ var (
 	ErrTrailingData = errors.New("data after the root element")
 )
 
+// NamespaceInvoice is the UBL 2.1 Invoice namespace.
+const NamespaceInvoice = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+
 const (
-	nsInvoice    = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+	nsInvoice    = NamespaceInvoice
 	nsCreditNote = "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"
 	nsCAC        = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
 	nsCBC        = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"

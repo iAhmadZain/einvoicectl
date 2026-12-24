@@ -4,3 +4,11 @@
 
 | ID | Title | Family | Profiles | Severity | Reference | Explanation |
 |---|---|---|---|---|---|---|
+| EINV-S-001 | Root is a UBL 2.1 Invoice | structure | en16931, zatca | error | UBL 2.1 Invoice-2 namespace | The document root must be Invoice in the UBL 2.1 Invoice-2 namespace. Export the invoice as UBL 2.1. |
+| EINV-S-002 | Invoice number is present | structure | en16931, zatca | error | EN16931 BR-02 (validation-1.3.17); the 50-character limit is an einvoicectl limit, not part of BR-02 | Every invoice needs a number in cbc:ID. Set a non-empty number of at most 50 characters. |
+| EINV-S-003 | Issue date is a real YYYY-MM-DD date | structure | en16931, zatca | error | EN16931 BR-03 (validation-1.3.17); date format YYYY-MM-DD | Every invoice needs an issue date in cbc:IssueDate. Write it as YYYY-MM-DD and check that the day exists. |
+| EINV-S-004 | Invoice type code is in the code list | structure | en16931, zatca | error | EN16931 BR-04, BR-CL-01 (validation-1.3.17); 381 is also accepted | cbc:InvoiceTypeCode says what kind of document this is. Use a UNTDID 1001 invoice code such as 388 or 380, or 381 for a credit note; the name attribute is not checked. |
+| EINV-S-005 | Currency code is an ISO 4217 code | structure | en16931, zatca | error | EN16931 BR-05, BR-CL-04 (validation-1.3.17) | cbc:DocumentCurrencyCode names the invoice currency. Use a three-letter upper-case ISO 4217 code such as SAR or EUR. |
+| EINV-S-006 | Seller name is present | structure | en16931, zatca | error | EN16931 BR-06 (validation-1.3.17) | The seller's registered name belongs in cac:PartyLegalEntity/cbc:RegistrationName. cac:PartyName does not satisfy this. |
+| EINV-S-007 | Buyer name is present | structure | en16931, zatca | error | EN16931 BR-07 (validation-1.3.17) | The buyer's registered name belongs in cac:PartyLegalEntity/cbc:RegistrationName. cac:PartyName does not satisfy this. |
+| EINV-S-010 | Document totals are present | structure | en16931, zatca | error | EN16931 BR-12, BR-13, BR-14, BR-15 (validation-1.3.17) | cac:LegalMonetaryTotal must carry LineExtensionAmount, TaxExclusiveAmount, TaxInclusiveAmount and PayableAmount. Write each as a plain decimal such as 1150.00. |
