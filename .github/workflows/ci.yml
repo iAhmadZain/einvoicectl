@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test -race ./...
+      - name: Generated files are current
+        run: |
+          go generate ./...
+          git diff --exit-code
+      - name: List modules
+        run: go list -m all
+      - name: Build
+        run: CGO_ENABLED=0 go build ./cmd/einvoicectl
+      - name: Smoke
+        run: |
+          ./einvoicectl check testdata/good.xml --format json | jq -e '.summary.errors == 0'
+          status=0
+          ./einvoicectl check testdata/bad.xml || status=$?
+          test "$status" -eq 1
