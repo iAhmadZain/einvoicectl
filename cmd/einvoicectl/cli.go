@@ -19,10 +19,13 @@ commands:
       --fail-on error|warning|never  (default error)
   version            print the version
   rules [--json]     list implemented rules
+  explain <id>       describe one rule (--json)
+  qr decode <base64|file>
+                     print the fields of a ZATCA QR payload (--json)
 
 exit codes: 0 clean, 1 findings at --fail-on, 2 usage or unreadable input, 3 internal
 
-not implemented yet: explain, qr, batch, mcp
+not implemented yet: batch, mcp
 `
 
 // run dispatches args[0] and returns the process exit code.
@@ -38,7 +41,11 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return runRules(rest, stdout, stderr)
 	case "check":
 		return runCheck(rest, stdin, stdout, stderr)
-	case "explain", "qr", "batch", "mcp":
+	case "explain":
+		return runExplain(rest, stdout, stderr)
+	case "qr":
+		return runQR(rest, stdout, stderr)
+	case "batch", "mcp":
 		fmt.Fprintf(stderr, "einvoicectl: %s: not implemented yet\n", cmd)
 		return exitUsage
 	default:
@@ -88,7 +95,7 @@ func runRules(args []string, stdout, stderr io.Writer) int {
 	if flags["json"] == "true" {
 		views := make([]ruleView, 0, len(all)) // [] rather than null when empty
 		for _, r := range all {
-			views = append(views, ruleView{r.ID, r.Title, r.Family, r.Profiles, r.Severity, r.Reference, r.Explanation})
+			views = append(views, view(r))
 		}
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")

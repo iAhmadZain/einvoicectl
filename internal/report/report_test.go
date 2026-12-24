@@ -101,7 +101,7 @@ func TestNewFillsIdentity(t *testing.T) {
 			t.Errorf("field %d = %q, want %q", i, got[i], want[i])
 		}
 	}
-	if len(r.NotChecked) != 6 {
+	if len(r.NotChecked) != 8 {
 		t.Errorf("not_checked has %d items", len(r.NotChecked))
 	}
 }

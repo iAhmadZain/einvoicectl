@@ -86,7 +86,7 @@ func TestUsageErrors(t *testing.T) {
 }
 
 func TestNotImplemented(t *testing.T) {
-	for _, cmd := range []string{"explain", "qr", "batch", "mcp"} {
+	for _, cmd := range []string{"batch", "mcp"} {
 		code, out, errOut := exec(cmd, "x", "--format", "json")
 		if code != 2 || out != "" || !strings.Contains(errOut, cmd+": not implemented yet") {
 			t.Errorf("%s: code %d, stdout %q, stderr %q", cmd, code, out, errOut)

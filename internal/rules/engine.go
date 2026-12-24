@@ -45,6 +45,20 @@ type SkippedRule struct {
 // zatcaProfileID is the business process ZATCA requires (BR-KSA-EN16931-01).
 const zatcaProfileID = "reporting:1.0"
 
+// ParseGuard describes EINV-P-001, which the engine reports from the parser's
+// findings. It is not one of the catalog rules.
+func ParseGuard() Rule {
+	return Rule{
+		ID:          parseGuardID,
+		Title:       "Element that may appear once is repeated",
+		Family:      "structure",
+		Profiles:    []Profile{EN16931, ZATCA},
+		Severity:    SeverityError,
+		Reference:   "einvoicectl parse guard",
+		Explanation: "An element the rules read as single appears more than once, so only the first was checked. Keep exactly one.",
+	}
+}
+
 // Resolve turns a requested profile ("auto", "en16931" or "zatca") into the
 // profile to run. "auto" selects ZATCA when ProfileID is "reporting:1.0". No
 // CustomizationID marker was found in the ZATCA documents, so none is used.

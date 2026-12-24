@@ -24,12 +24,14 @@ const (
 )
 
 var notChecked = []string{
-	"ZATCA invoice hash, cryptographic stamp and ECDSA signature.",
+	"ZATCA invoice hash, cryptographic stamp and ECDSA signature: QR tags 6–9 are checked for presence only.",
 	"XML Schema (XSD).",
 	"Schematron/XPath evaluation and all EN 16931 rules outside docs/rules.md.",
+	"ZATCA BR-KSA rules other than those named in docs/rules.md.",
 	"Peppol BIS or other CIUS rules; CII syntax; UBL CreditNote-2 root.",
 	"Submission, clearance or reporting to Fatoora, Peppol, KSeF, SDI or any tax authority.",
 	"VAT category arithmetic (BR-S/E/Z/AE/O and variants).",
+	"Line amounts against quantity × price, and allowance and charge totals against their entries.",
 }
 
 // Report is the result of checking one invoice.
