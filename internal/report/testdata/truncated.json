@@ -1,7 +1,7 @@
 {
   "tool": "einvoicectl",
   "version": "0.0.0-test",
-  "ruleset": "en16931-1.3.17+zatca (subset: 8 rules)",
+  "ruleset": "en16931-1.3.17+zatca (subset: 13 rules)",
   "generated_at": "MASKED",
   "file": "bomb.xml",
   "input_sha256_base64": "52pN0ZnaoUTOuf86UZeNSEO2Y3//Qy+ACANfuc40PtI=",
@@ -10,12 +10,12 @@
   "profile_resolved": "en16931",
   "root": "Invoice",
   "summary": {
-    "errors": 3010,
+    "errors": 15013,
     "warnings": 0,
-    "rules_run": 8,
-    "rules_evaluated": 8,
+    "rules_run": 11,
+    "rules_evaluated": 11,
     "rules_skipped": 0,
-    "rules_implemented": 8
+    "rules_implemented": 13
   },
   "skipped": [],
   "findings": [
@@ -206,6 +206,162 @@
       "location": "/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName"
     },
     {
+      "rule_id": "EINV-S-008",
+      "severity": "error",
+      "message": "seller postal address (BG-5) is missing",
+      "location": "/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "item name (BT-153) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[1]/cac:Item/cbc:Name"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "invoiced quantity (BT-129) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[1]/cbc:InvoicedQuantity"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "quantity unit of measure code (BT-130) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[1]/cbc:InvoicedQuantity/@unitCode"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "line net amount (BT-131) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[1]/cbc:LineExtensionAmount"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "item name (BT-153) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[2]/cac:Item/cbc:Name"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "invoiced quantity (BT-129) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[2]/cbc:InvoicedQuantity"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "quantity unit of measure code (BT-130) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[2]/cbc:InvoicedQuantity/@unitCode"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "line net amount (BT-131) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[2]/cbc:LineExtensionAmount"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "item name (BT-153) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[3]/cac:Item/cbc:Name"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "invoiced quantity (BT-129) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[3]/cbc:InvoicedQuantity"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "quantity unit of measure code (BT-130) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[3]/cbc:InvoicedQuantity/@unitCode"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "line net amount (BT-131) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[3]/cbc:LineExtensionAmount"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "item name (BT-153) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[4]/cac:Item/cbc:Name"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "invoiced quantity (BT-129) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[4]/cbc:InvoicedQuantity"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "quantity unit of measure code (BT-130) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[4]/cbc:InvoicedQuantity/@unitCode"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "line net amount (BT-131) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[4]/cbc:LineExtensionAmount"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "item name (BT-153) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[5]/cac:Item/cbc:Name"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "invoiced quantity (BT-129) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[5]/cbc:InvoicedQuantity"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "quantity unit of measure code (BT-130) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[5]/cbc:InvoicedQuantity/@unitCode"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "line net amount (BT-131) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[5]/cbc:LineExtensionAmount"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "item name (BT-153) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[6]/cac:Item/cbc:Name"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "invoiced quantity (BT-129) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[6]/cbc:InvoicedQuantity"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "quantity unit of measure code (BT-130) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[6]/cbc:InvoicedQuantity/@unitCode"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "line net amount (BT-131) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[6]/cbc:LineExtensionAmount"
+    },
+    {
+      "rule_id": "EINV-S-009",
+      "severity": "error",
+      "message": "invoiced quantity (BT-129) is missing or empty",
+      "location": "/ubl:Invoice/cac:InvoiceLine[7]/cbc:InvoicedQuantity"
+    },
+    {
       "rule_id": "EINV-S-010",
       "severity": "error",
       "message": "LineExtensionAmount (BT-106) is missing or empty",
@@ -228,12 +384,25 @@
       "severity": "error",
       "message": "TaxInclusiveAmount (BT-112) is missing or empty",
       "location": "/ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount"
+    },
+    {
+      "rule_id": "EINV-S-011",
+      "severity": "error",
+      "message": "no VAT total (BT-110) in the document currency",
+      "location": "/ubl:Invoice/cac:TaxTotal"
+    },
+    {
+      "rule_id": "EINV-S-011",
+      "severity": "error",
+      "message": "no VAT breakdown group (BG-23)",
+      "location": "/ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal"
     }
   ],
   "truncated": {
-    "findings_omitted": 2975,
+    "findings_omitted": 14950,
     "rules_truncated": [
-      "EINV-P-001"
+      "EINV-P-001",
+      "EINV-S-009"
     ]
   },
   "not_checked": [

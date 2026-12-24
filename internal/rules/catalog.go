@@ -18,7 +18,12 @@ var catalog = []Rule{
 	ruleS005(),
 	ruleS006(),
 	ruleS007(),
+	ruleS008(),
+	ruleS009(),
 	ruleS010(),
+	ruleS011(),
+	ruleS012(),
+	ruleS013(),
 }
 
 // byID is filled in init, not by its declaration: rule Check funcs call

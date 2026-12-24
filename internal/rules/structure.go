@@ -3,6 +3,7 @@ package rules
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -160,6 +161,68 @@ func ruleS007() Rule {
 		})
 }
 
+const supplierParty = "/ubl:Invoice/cac:AccountingSupplierParty/cac:Party"
+
+func ruleS008() Rule {
+	return structureRule("EINV-S-008", "Seller postal address and country code are present",
+		"EN16931 BR-08, BR-09, BR-CL-14 "+artefacts,
+		"The seller needs cac:PostalAddress with cac:Country/cbc:IdentificationCode. Use the two-letter ISO 3166-1 code such as SA or DE.",
+		func(d *ubl.Doc, _ Profile) []problem {
+			const address = supplierParty + "/cac:PostalAddress"
+			const loc = address + "/cac:Country/cbc:IdentificationCode"
+			switch {
+			case !d.Supplier.HasPostalAddress:
+				return one(address, "seller postal address (BG-5) is missing")
+			case blank(d.Supplier.Country):
+				return one(loc, "seller country code (BT-40) is missing or empty")
+			case !countryCodes[d.Supplier.Country]:
+				return one(loc, "seller country code (BT-40) %q is not an ISO 3166-1 alpha-2 code", d.Supplier.Country)
+			}
+			return nil
+		})
+}
+
+func ruleS009() Rule {
+	return structureRule("EINV-S-009", "Every invoice line has its required fields",
+		"EN16931 BR-16, BR-21, BR-22, BR-23, BR-24, BR-25 "+artefacts,
+		"An invoice needs at least one cac:InvoiceLine, and each line needs cbc:ID, cbc:InvoicedQuantity with a unitCode, cbc:LineExtensionAmount and cac:Item/cbc:Name. Quantities and amounts are plain decimals.",
+		func(d *ubl.Doc, _ Profile) []problem {
+			if len(d.Lines) == 0 {
+				return one("/ubl:Invoice/cac:InvoiceLine", "an invoice needs at least one invoice line (BG-25)")
+			}
+			var problems []problem
+			for i, l := range d.Lines {
+				line := lineLocation(i)
+				add := func(element, format string, args ...any) {
+					problems = append(problems, one(line+element, format, args...)...)
+				}
+				if blank(l.ID) {
+					add("/cbc:ID", "line identifier (BT-126) is missing or empty")
+				}
+				if blank(l.Quantity) {
+					add("/cbc:InvoicedQuantity", "invoiced quantity (BT-129) is missing or empty")
+				} else if _, err := num.ParseDecimal(l.Quantity); err != nil {
+					add("/cbc:InvoicedQuantity", "invoiced quantity (BT-129) %q is not a decimal", l.Quantity)
+				}
+				if blank(l.UnitCode) {
+					add("/cbc:InvoicedQuantity/@unitCode", "quantity unit of measure code (BT-130) is missing or empty")
+				}
+				if blank(l.LineNet) {
+					add("/cbc:LineExtensionAmount", "line net amount (BT-131) is missing or empty")
+				} else if _, err := num.ParseDecimal(l.LineNet); err != nil {
+					add("/cbc:LineExtensionAmount", "line net amount (BT-131) %q is not a decimal", l.LineNet)
+				}
+				if blank(l.ItemName) {
+					add("/cac:Item/cbc:Name", "item name (BT-153) is missing or empty")
+				}
+			}
+			return problems
+		})
+}
+
+// lineLocation is the path of the line at index i.
+func lineLocation(i int) string { return fmt.Sprintf("/ubl:Invoice/cac:InvoiceLine[%d]", i+1) }
+
 func ruleS010() Rule {
 	return structureRule("EINV-S-010", "Document totals are present",
 		"EN16931 BR-12, BR-13, BR-14, BR-15 "+artefacts,
@@ -181,4 +244,72 @@ func ruleS010() Rule {
 			}
 			return problems
 		})
+}
+
+func ruleS011() Rule {
+	return structureRule("EINV-S-011", "VAT breakdown and VAT total are present",
+		"EN16931 BR-CO-18 "+artefacts+"; BT-110",
+		"cac:TaxTotal needs at least one cac:TaxSubtotal, and the invoice VAT total must be a cbc:TaxAmount whose currencyID is the document currency.",
+		func(d *ubl.Doc, _ Profile) []problem {
+			const loc = "/ubl:Invoice/cac:TaxTotal"
+			var problems []problem
+			if !slices.ContainsFunc(d.TaxTotals, func(t ubl.TaxTotal) bool { return len(t.Subtotals) > 0 }) {
+				problems = one(loc+"/cac:TaxSubtotal", "no VAT breakdown group (BG-23)")
+			}
+			switch t, ok := d.InvoiceTaxTotal(); {
+			case !ok:
+				problems = append(problems, one(loc, "no VAT total (BT-110) in the document currency")...)
+			case blank(t.TaxAmount):
+				problems = append(problems, one(loc+"/cbc:TaxAmount", "VAT total (BT-110) is missing or empty")...)
+			default:
+				if _, err := num.ParseDecimal(t.TaxAmount); err != nil {
+					problems = append(problems, one(loc+"/cbc:TaxAmount", "VAT total (BT-110) %q is not a decimal", t.TaxAmount)...)
+				}
+			}
+			return problems
+		})
+}
+
+// zatcaOnly limits a rule to the zatca profile.
+func zatcaOnly(r Rule) Rule {
+	r.Profiles = []Profile{ZATCA}
+	return r
+}
+
+var vatNumber = regexp.MustCompile(`^3\d{13}3$`)
+
+func ruleS012() Rule {
+	return zatcaOnly(structureRule("EINV-S-012", "Seller VAT number has the ZATCA shape",
+		"ZATCA XML Implementation Standard v1.2 BR-KSA-39, BR-KSA-40",
+		"The seller's VAT or group VAT number belongs in cac:PartyTaxScheme/cbc:CompanyID with cac:TaxScheme/cbc:ID VAT. It has 15 digits and starts and ends with 3.",
+		func(d *ubl.Doc, _ Profile) []problem {
+			const loc = supplierParty + "/cac:PartyTaxScheme"
+			switch s := d.Supplier; {
+			case blank(s.CompanyID):
+				return one(loc+"/cbc:CompanyID", "seller VAT registration number (BT-31) is missing or empty")
+			case !strings.EqualFold(s.TaxSchemeID, "VAT"):
+				return one(loc+"/cac:TaxScheme/cbc:ID", "seller tax registration has TaxScheme %q, want VAT", s.TaxSchemeID)
+			case !vatNumber.MatchString(s.CompanyID):
+				return one(loc+"/cbc:CompanyID", "seller VAT number %q is not 15 digits starting and ending with 3", s.CompanyID)
+			}
+			return nil
+		}))
+}
+
+var uuidCharacters = regexp.MustCompile(`^[A-Za-z0-9-]+$`)
+
+func ruleS013() Rule {
+	return zatcaOnly(structureRule("EINV-S-013", "Invoice UUID is present",
+		"ZATCA XML Implementation Standard v1.2 BR-KSA-03",
+		"cbc:UUID identifies the document for ZATCA. Set a unique value made of letters, digits and dashes.",
+		func(d *ubl.Doc, _ Profile) []problem {
+			const loc = "/ubl:Invoice/cbc:UUID"
+			switch {
+			case blank(d.UUID):
+				return one(loc, "UUID (KSA-1) is missing or empty")
+			case !uuidCharacters.MatchString(d.UUID):
+				return one(loc, "UUID (KSA-1) %q has characters other than letters, digits and dashes", d.UUID)
+			}
+			return nil
+		}))
 }

@@ -4,4 +4,5 @@
 ✗ EINV-S-007  /ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName  buyer name (BT-44) is missing or empty
 ✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount  PayableAmount (BT-115) is missing or empty
 ✗ EINV-S-010  /ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount  TaxInclusiveAmount (BT-112): amount "103,50" is not a decimal
-6 errors, 0 warnings from 8 rules (0 skipped) · profile en16931 · einvoicectl 0.0.0-test
+✗ EINV-S-011  /ubl:Invoice/cac:TaxTotal  no VAT total (BT-110) in the document currency
+7 errors, 0 warnings from 11 rules (0 skipped) · profile en16931 · einvoicectl 0.0.0-test

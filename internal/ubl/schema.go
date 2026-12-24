@@ -74,6 +74,12 @@ func once(n *node) *node {
 	return n
 }
 
+// opened runs f when the element starts.
+func opened(n *node, f func(*builder)) *node {
+	n.open = f
+	return n
+}
+
 func attr(a attrs, local string) string { return a[xml.Name{Local: local}] }
 
 var schema = element("ubl", "Invoice",
@@ -138,12 +144,12 @@ func party(target func(*Doc) *Party) *node {
 			b.party.OtherIDs = append(b.party.OtherIDs, PartyID{ID: v, Scheme: attr(a, "schemeID")})
 		})), nil),
 		cac("PartyName", leaf("Name", func(b *builder, v string) { b.party.TradingName = v })),
-		cac("PostalAddress",
+		opened(cac("PostalAddress",
 			leaf("StreetName", func(b *builder, v string) { b.party.Street = v }),
 			leaf("CityName", func(b *builder, v string) { b.party.City = v }),
 			leaf("PostalZone", func(b *builder, v string) { b.party.PostalCode = v }),
 			cac("Country", leaf("IdentificationCode", func(b *builder, v string) { b.party.Country = v })),
-		),
+		), func(b *builder) { b.party.HasPostalAddress = true }),
 		taxScheme,
 		cac("PartyLegalEntity", once(leaf("RegistrationName", func(b *builder, v string) { b.party.RegistrationName = v }))),
 	))
@@ -186,6 +192,7 @@ func taxTotal() *node {
 				once(leaf("ID", func(b *builder, v string) { sub(b).Category = v })),
 				once(leaf("Percent", func(b *builder, v string) { sub(b).Percent = v })),
 				once(leaf("TaxExemptionReasonCode", func(b *builder, v string) { sub(b).ExemptionCode = v })),
+				once(cac("TaxScheme", leaf("ID", func(b *builder, v string) { sub(b).TaxScheme = v }))),
 			),
 		), func(b *builder) { current(b).Subtotals = append(current(b).Subtotals, TaxSubtotal{}) }),
 	), func(b *builder) { b.doc.TaxTotals = append(b.doc.TaxTotals, TaxTotal{}) })

@@ -18,6 +18,7 @@ type Party struct {
 	City             string    // cac:PostalAddress/cbc:CityName
 	PostalCode       string    // cac:PostalAddress/cbc:PostalZone
 	Country          string    // cac:PostalAddress/cac:Country/cbc:IdentificationCode
+	HasPostalAddress bool      // cac:PostalAddress exists (BG-5 / BG-8)
 }
 
 // AllowanceCharge is a document-level or line-level allowance or charge.
@@ -38,6 +39,7 @@ type TaxSubtotal struct {
 	Category      string // cac:TaxCategory/cbc:ID
 	Percent       string // cac:TaxCategory/cbc:Percent
 	ExemptionCode string // cac:TaxCategory/cbc:TaxExemptionReasonCode
+	TaxScheme     string // cac:TaxCategory/cac:TaxScheme/cbc:ID
 }
 
 // TaxTotal is one cac:TaxTotal.

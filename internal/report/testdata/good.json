@@ -1,10 +1,10 @@
 {
   "tool": "einvoicectl",
   "version": "0.0.0-test",
-  "ruleset": "en16931-1.3.17+zatca (subset: 8 rules)",
+  "ruleset": "en16931-1.3.17+zatca (subset: 13 rules)",
   "generated_at": "MASKED",
   "file": "good.xml",
-  "input_sha256_base64": "TN/aM2EAiQoR1HrESYWRIIQzEY0u1f+gL7HHbUkn1aQ=",
+  "input_sha256_base64": "CGXwDgrY4x/O+mLpFW4vgovq53teiBTocnzlFOoLFao=",
   "input_sha256_note": "hash of the input bytes for identification only; not the ZATCA invoice hash",
   "profile_requested": "auto",
   "profile_resolved": "en16931",
@@ -12,10 +12,10 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "rules_run": 8,
-    "rules_evaluated": 8,
+    "rules_run": 11,
+    "rules_evaluated": 11,
     "rules_skipped": 0,
-    "rules_implemented": 8
+    "rules_implemented": 13
   },
   "skipped": [],
   "findings": [],

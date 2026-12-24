@@ -62,6 +62,7 @@ func TestParseFullInvoice(t *testing.T) {
 			City:             "Example City",
 			PostalCode:       "00000",
 			Country:          "SA",
+			HasPostalAddress: true,
 		},
 		Customer: Party{RegistrationName: "Sample Buyer Co."},
 		Totals: Totals{
@@ -412,5 +413,14 @@ func TestTrueSingletonsAreDuplicates(t *testing.T) {
 		if got := strip.Replace(d.Duplicates[0].Path); got != strip.Replace(path) {
 			t.Errorf("path %s, want %s", got, path)
 		}
+	}
+}
+
+func TestPostalAddressAndSubtotalScheme(t *testing.T) {
+	d := mustParse(t, invoice(`<cac:AccountingSupplierParty><cac:Party><cac:PostalAddress/></cac:Party></cac:AccountingSupplierParty>`+
+		`<cac:AccountingCustomerParty><cac:Party/></cac:AccountingCustomerParty>`+
+		`<cac:TaxTotal><cac:TaxSubtotal><cac:TaxCategory><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>`))
+	if !d.Supplier.HasPostalAddress || d.Customer.HasPostalAddress || d.TaxTotals[0].Subtotals[0].TaxScheme != "VAT" {
+		t.Fatalf("%+v", d)
 	}
 }

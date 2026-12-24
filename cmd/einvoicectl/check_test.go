@@ -29,7 +29,7 @@ func checkJSON(t *testing.T, stdin string, args ...string) (int, report.Report) 
 
 func TestCheckGood(t *testing.T) {
 	code, r := checkJSON(t, "", goodXML)
-	if code != 0 || r.Summary.Errors != 0 || r.Summary.Warnings != 0 || r.Summary.RulesEvaluated != 8 {
+	if code != 0 || r.Summary.Errors != 0 || r.Summary.Warnings != 0 || r.Summary.RulesEvaluated != 11 {
 		t.Fatalf("code %d, summary %+v, findings %+v", code, r.Summary, r.Findings)
 	}
 	if r.File != goodXML || r.ProfileRequested != "auto" || r.ProfileResolved != "en16931" {
@@ -50,7 +50,7 @@ func TestCheckBad(t *testing.T) {
 
 func TestCheckTextIsTheDefault(t *testing.T) {
 	code, out, errOut := exec("check", goodXML)
-	if code != 0 || !strings.HasPrefix(out, "no findings in 8 of 8 rules (0 skipped) · profile en16931") || errOut != "" {
+	if code != 0 || !strings.HasPrefix(out, "no findings in 11 of 11 rules (0 skipped) · profile en16931") || errOut != "" {
 		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errOut)
 	}
 }
@@ -61,7 +61,7 @@ func TestCheckStdin(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, r := checkJSON(t, string(b), "-", "--profile", "zatca")
-	if code != 0 || r.File != "" || r.ProfileRequested != "zatca" || r.ProfileResolved != "zatca" || r.Summary.RulesRun != 8 {
+	if code != 0 || r.File != "" || r.ProfileRequested != "zatca" || r.ProfileResolved != "zatca" || r.Summary.RulesRun != 13 {
 		t.Fatalf("code %d, %+v", code, r)
 	}
 }

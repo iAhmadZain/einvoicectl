@@ -1,2 +1,2 @@
 - EINV-CO-010  skipped: required input missing: cac:LegalMonetaryTotal
-no findings in 8 of 9 rules (1 skipped) · profile en16931 · einvoicectl 0.0.0-test
+no findings in 11 of 9 rules (1 skipped) · profile en16931 · einvoicectl 0.0.0-test

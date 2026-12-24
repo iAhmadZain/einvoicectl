@@ -43,14 +43,14 @@
     <cbc:MultiplierFactorNumeric>10</cbc:MultiplierFactorNumeric>
     <cbc:Amount currencyID="SAR">10.00</cbc:Amount>
     <cbc:BaseAmount currencyID="SAR">100.00</cbc:BaseAmount>
-    <cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>15</cbc:Percent></cac:TaxCategory>
+    <cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>15</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>
   </cac:AllowanceCharge>
   <cac:TaxTotal>
     <cbc:TaxAmount currencyID="SAR">13.50</cbc:TaxAmount>
     <cac:TaxSubtotal>
       <cbc:TaxableAmount currencyID="SAR">90.00</cbc:TaxableAmount>
       <cbc:TaxAmount currencyID="SAR">13.50</cbc:TaxAmount>
-      <cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>15</cbc:Percent></cac:TaxCategory>
+      <cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>15</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>
     </cac:TaxSubtotal>
   </cac:TaxTotal>
   <cac:LegalMonetaryTotal>
@@ -68,7 +68,7 @@
     <cbc:LineExtensionAmount currencyID="SAR">100.00</cbc:LineExtensionAmount>
     <cac:Item>
       <cbc:Name>Sample item</cbc:Name>
-      <cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>15</cbc:Percent></cac:ClassifiedTaxCategory>
+      <cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>15</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory>
     </cac:Item>
     <cac:Price>
       <cbc:PriceAmount currencyID="SAR">50.00</cbc:PriceAmount>
